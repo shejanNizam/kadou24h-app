@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { AppText } from '@/components/ui/AppText';
 import { Banner } from '@/components/ui/Banner';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { KeyboardScroll } from '@/components/ui/KeyboardScroll';
 import { StackHeader } from '@/components/ui/StackHeader';
@@ -15,7 +16,7 @@ import { LANGUAGE_IDEAS, TagInput } from '@/components/ui/TagInput';
 import { TextField } from '@/components/ui/TextField';
 import { useToast } from '@/components/ui/Toast';
 import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
-import { useGetMyCvQuery, useSaveCvMutation, useSuggestSummaryMutation } from '@/features/cv/api';
+import { useGetAiCvQuotaQuery, useGetMyCvQuery, useSaveCvMutation, useSuggestSummaryMutation } from '@/features/cv/api';
 import type { Education, Experience, MyCv } from '@/features/cv/types';
 import { getApiErrorMessage } from '@/lib/api/errors';
 
@@ -83,9 +84,15 @@ function AboutForm({ cv }: { cv: MyCv }) {
   const [years, setYears] = useState(cv.experienceYears !== undefined ? String(cv.experienceYears) : '');
   const [summary, setSummary] = useState(cv.summary ?? '');
   const [suggest, suggestState] = useSuggestSummaryMutation();
+  const { data: quota } = useGetAiCvQuotaQuery();
+  const [confirmReplace, setConfirmReplace] = useState(false);
   const { run, isLoading, error, setError } = useSave();
+  const left = quota ? Math.max(quota.limit - quota.used, 0) : 0;
 
-  const suggestNow = async () => {
+  // Written from the saved CV (experience, skills…) and the job title typed here
+  const writeWithAi = async () => {
+    setConfirmReplace(false);
+    setError(null);
     try {
       const { summary: text } = await suggest({ targetRole: profession.trim() || undefined, lang: i18n.language.startsWith('en') ? 'en' : 'fr' }).unwrap();
       setSummary(text);
@@ -93,6 +100,8 @@ function AboutForm({ cv }: { cv: MyCv }) {
       setError(getApiErrorMessage(e, t));
     }
   };
+  // A text of my own is never overwritten without asking
+  const onAi = () => (summary.trim() ? setConfirmReplace(true) : void writeWithAi());
 
   return (
     <>
@@ -102,11 +111,23 @@ function AboutForm({ cv }: { cv: MyCv }) {
         <TextField label={t('cv.city')} optional value={city} onChangeText={setCity} maxLength={60} />
         <TextField label={t('cv.years')} optional value={years} onChangeText={(v) => setYears(v.replace(/\D/g, '').slice(0, 2))} keyboardType="number-pad" />
         <TextField label={t('cv.summary')} hint={t('cv.summaryHint')} value={summary} onChangeText={setSummary} maxLength={2000} multiline />
-        <Button title={t('cv.suggest')} icon="edit-3" variant="soft" size="sm" loading={suggestState.isLoading} onPress={() => void suggestNow()} />
-        <AppText variant="caption" color={Colors.textMuted}>
-          {t('cv.suggestHint')}
-        </AppText>
+        {quota?.available && (
+          <>
+            <Button title={t('cv.aiWrite')} icon="zap" variant="soft" size="sm" loading={suggestState.isLoading} disabled={left === 0} onPress={onAi} />
+            <AppText variant="caption" color={Colors.textMuted}>
+              {t('cv.aiHint')} {left > 0 ? t('cv.aiLeft', { count: left }) : t('cv.aiNoneLeft')}
+            </AppText>
+          </>
+        )}
       </KeyboardScroll>
+      <ConfirmDialog
+        visible={confirmReplace}
+        title={t('cv.aiReplaceTitle')}
+        message={t('cv.aiReplaceText')}
+        confirmLabel={t('cv.aiReplace')}
+        onConfirm={() => void writeWithAi()}
+        onCancel={() => setConfirmReplace(false)}
+      />
       <Footer
         loading={isLoading}
         disabled={profession.trim().length > 0 && profession.trim().length < 2}

@@ -161,7 +161,8 @@ GET    /professional-profiles/me  [...APP_ROLES]
 PUT    /professional-profiles/me  [...APP_ROLES]
 PATCH  /professional-profiles/me/worker-listing  [...APP_ROLES]
 DELETE /professional-profiles/me/cv  [...APP_ROLES]  → "Supprimer mon CV" (a worker keeps trade, photo, city)
-POST   /professional-profiles/me/generate-ai-cv  [...APP_ROLES]
+POST   /professional-profiles/me/generate-ai-cv  [...APP_ROLES]   (AI, a few a day)
+GET    /professional-profiles/me/ai-cv-quota     [...APP_ROLES]
 GET    /jobs  [public]
 GET    /jobs/:id  [public]
 POST   /jobs  [...APP_ROLES]
@@ -274,7 +275,7 @@ GET    /reviews/product/:productId  [public]
 - `GET /jobs/my?tab=active|draft|closed` (meta.counts), `GET /jobs/applications/:id` (viewerRole candidate | recruiter), `PATCH /jobs/applications/:id/withdraw`, `POST /jobs/applications/:id/interview/confirm`.
 - `GET /jobs/:id` (optional auth): `isOwner`, `isOpen`, `myApplication`; drafts only for their poster.
 - Recruiter `PATCH …/status`: under_review | shortlisted | hired | rejected only. Fees (publish, CV unlock, spontaneous, plans): orange_money | mobile_money | card.
-- `POST /professional-profiles/me/generate-ai-cv` `{ lang }` → `{ summary }` (saves nothing). `PUT /me` takes `generatedCv`; `null` removes photo / uploadedResume / generatedCv.
+- `POST /professional-profiles/me/generate-ai-cv` `{ targetRole?, lang }` → `{ summary, quota: { used, limit } }` (AI, saves nothing; errors `CV_AI_*`). `GET /me/ai-cv-quota` → `{ available, used, limit }` (button hidden when not available). `PUT /me` takes `generatedCv`; `null` removes photo / uploadedResume / generatedCv.
 - Socket `job_application:new | status_changed | interview_scheduled`; notifications carry `applicationId`.
 
 ## Changed for the app, Phase 9 — bus driver / relay (2026-10-21)

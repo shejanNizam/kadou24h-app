@@ -25,6 +25,13 @@ export interface Experience {
   description?: string;
 }
 
+/** GET /professional-profiles/me/ai-cv-quota */
+export interface AiCvQuota {
+  available: boolean;
+  used: number;
+  limit: number;
+}
+
 /** GET /professional-profiles/me (created empty on first read) */
 export interface MyCv {
   _id: string;
