@@ -1,7 +1,8 @@
 import Feather from '@expo/vector-icons/Feather';
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
@@ -89,9 +90,16 @@ export default function RiderStoresScreen() {
   );
 }
 
-function StoreInfo({ name, logo, city, rating }: { name: string; logo?: FileRef; city?: string; rating?: number }) {
+/** Tapping the store opens its page (info, hours, products, reviews), e.g. before accepting an invitation */
+function StoreInfo({ id, name, logo, city, rating }: { id?: string; name: string; logo?: FileRef; city?: string; rating?: number }) {
+  const { t } = useTranslation();
   return (
-    <View style={styles.row}>
+    <Pressable
+      disabled={!id}
+      onPress={() => id && router.push({ pathname: '/store/[id]', params: { id } })}
+      accessibilityRole="button"
+      accessibilityLabel={t('riderStores.viewStore', { name })}
+      style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <View style={styles.logo}>
         {logo?.url ? <Image source={img(logo.url, 'thumb')} style={styles.logo} contentFit="cover" /> : <Feather name="shopping-bag" size={18} color={Colors.primary} />}
       </View>
@@ -103,7 +111,8 @@ function StoreInfo({ name, logo, city, rating }: { name: string; logo?: FileRef;
           {[city, rating ? `★ ${rating.toFixed(1)}` : null].filter(Boolean).join(' · ')}
         </AppText>
       </View>
-    </View>
+      {id ? <Feather name="chevron-right" size={18} color={Colors.textSubtle} /> : null}
+    </Pressable>
   );
 }
 
@@ -137,7 +146,7 @@ function LinkRow({ link }: { link: StoreLink }) {
 
   return (
     <View style={styles.card}>
-      <StoreInfo name={name} logo={store?.logo} city={store?.address?.city} rating={store?.stats?.ratingAvg} />
+      <StoreInfo id={store?._id} name={name} logo={store?.logo} city={store?.address?.city} rating={store?.stats?.ratingAvg} />
       {link.status === 'invited' && link.initiatedBy === 'vendor' ? (
         <>
           <AppText variant="caption" color={Colors.primary}>
@@ -208,7 +217,7 @@ function FindTab({ links }: { links: StoreLink[] }) {
         const status = statusOf(item._id);
         return (
           <View style={styles.card}>
-            <StoreInfo name={item.storeName} logo={item.logo} city={item.address?.city} rating={item.stats?.ratingAvg} />
+            <StoreInfo id={item._id} name={item.storeName} logo={item.logo} city={item.address?.city} rating={item.stats?.ratingAvg} />
             <View style={styles.row}>
               <View style={styles.flex} />
               {status === 'active' ? (
@@ -252,5 +261,6 @@ const styles = StyleSheet.create({
   card: { gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.lg, backgroundColor: Colors.background, borderWidth: 1, borderColor: Colors.border },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   flex: { flex: 1 },
+  pressed: { opacity: 0.6 },
   logo: { width: 44, height: 44, borderRadius: Radius.md, backgroundColor: Colors.primarySoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
 });

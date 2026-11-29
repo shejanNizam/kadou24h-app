@@ -23,13 +23,17 @@ export function MenuSection({ title, children }: { title?: string; children: Rea
   );
 }
 
-/** One settings row: icon · label (· value) · chevron or a right element. */
+/**
+ * One settings row: icon · label (· value) · chevron or a right element.
+ * `alert`: something waits for me there (an invitation…): the value turns red with a red dot.
+ */
 export function MenuRow({
   icon,
   label,
   value,
   onPress,
   danger,
+  alert,
   right,
   last,
 }: {
@@ -38,6 +42,7 @@ export function MenuRow({
   value?: string;
   onPress?: () => void;
   danger?: boolean;
+  alert?: boolean;
   right?: ReactNode;
   last?: boolean;
 }) {
@@ -59,8 +64,9 @@ export function MenuRow({
       <AppText variant="bodyMedium" color={color} style={styles.flex} numberOfLines={1}>
         {label}
       </AppText>
+      {alert && <View style={styles.alertDot} />}
       {value ? (
-        <AppText variant="small" color={Colors.textMuted} numberOfLines={1} style={styles.value}>
+        <AppText variant={alert ? 'smallMedium' : 'small'} color={alert ? Colors.danger : Colors.textMuted} numberOfLines={1} style={styles.value}>
           {value}
         </AppText>
       ) : null}
@@ -80,4 +86,5 @@ const styles = StyleSheet.create({
   iconDanger: { backgroundColor: Colors.dangerSoft },
   flex: { flex: 1 },
   value: { maxWidth: '45%' },
+  alertDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: Colors.danger },
 });

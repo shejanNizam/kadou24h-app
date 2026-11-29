@@ -42,7 +42,13 @@ export function RiderSection() {
       <MenuSection title={t('rider.menuTitle')}>
         <MenuRow icon="dollar-sign" label={t('cash.title')} value={formatGNF(summary?.balances.cashOwed ?? 0)} onPress={() => router.push('/rider/cash')} />
         {moto && (
-          <MenuRow icon="shopping-bag" label={t('riderStores.title')} value={invites ? t('riderStores.invites', { count: invites }) : undefined} onPress={() => router.push('/rider/stores')} />
+          <MenuRow
+            icon="shopping-bag"
+            label={t('riderStores.title')}
+            value={invites ? t('riderStores.invites', { count: invites }) : undefined}
+            alert={invites > 0}
+            onPress={() => router.push('/rider/stores')}
+          />
         )}
         {moto && <MenuRow icon="motorbike" label={t('ride.riderHistory')} onPress={() => router.push('/rider/rides')} />}
         {moto && access?.required && (

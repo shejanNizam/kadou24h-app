@@ -1861,6 +1861,7 @@
     "emptyLinkedText": "Rejoignez des boutiques de votre quartier pour recevoir plus de livraisons.",
     "findAction": "Trouver une boutique",
     "invitesYou": "Cette boutique vous invite à livrer pour elle.",
+    "viewStore": "Voir la boutique {{name}}",
     "invites_one": "{{count}} invitation",
     "invites_other": "{{count}} invitations",
     "accept": "Accepter",
@@ -1961,7 +1962,8 @@
     },
     "plateRequired": "Saisissez votre numéro de plaque",
     "vestRequired": "Saisissez votre numéro de gilet",
-    "safetyHint": "Obligatoire : clients et passagers le vérifient avant de monter"
+    "safetyHint": "Obligatoire : clients et passagers le vérifient avant de monter",
+    "plateHintTransit": "Obligatoire : la boutique et la gare le vérifient à la remise des colis"
   },
   "relay": {
     "showTitle": "Votre code à montrer",

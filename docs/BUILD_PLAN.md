@@ -208,6 +208,7 @@ Screen details are in [APP_SPEC.md](APP_SPEC.md) and endpoints in [API_MAP.md](A
 - [ ] (❓) Block user API, coupon logic — only if the client confirms
 
 ## Log
+- 2026-11-29 — Client requests: rider Profile "Boutiques partenaires" turns red with a red dot when a store invites me (`MenuRow alert`); tapping a store in Boutiques partenaires (invitations, linked, search) opens its store page before accepting; plate number required on every motor vehicle (bus drivers too, bicycle excepted) in the application and on "Véhicule et identité" (riders approved before fill it in at their next save).
 - 2026-11-28 — Help assistant (AI): `app/assistant.tsx` (from Help & support when the server says it is available), suggestions per mode, "Send to the team" creates a support ticket with the conversation. Server module `ai_assistant` (OpenAI server-side, daily limits, admin settings + transcript in the ticket).
 - 2026-11-21 — Client corrections: wording, store accept delay with auto-cancel, negotiable moto-taxi price (riders bid, passenger chooses or counter-offers).
 - 2026-10-24 — Client wording + motorbike icons; moto-taxi rider subscription (off by default); payment gateway adapter; phone uploads via XMLHttpRequest (expo/fetch rejects uri parts); voice notes recorded as AAC and played as MP3.

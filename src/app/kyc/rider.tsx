@@ -282,7 +282,7 @@ function ApplicationForm({ rider }: { rider?: MyRider }) {
             <TextField label={t('kycRider.color')} optional value={color} onChangeText={setColor} maxLength={30} />
             <TextField
               label={t('kycRider.plate')}
-              hint={needs.plate ? t('kycRider.safetyHint') : undefined}
+              hint={needs.plate ? t(partnerType === 'transit' ? 'kycRider.plateHintTransit' : 'kycRider.safetyHint') : undefined}
               optional={!needs.plate}
               value={plate}
               onChangeText={setPlate}

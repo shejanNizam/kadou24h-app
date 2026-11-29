@@ -18,9 +18,12 @@ export const VEHICLES_BY_PARTNER: Record<PartnerType, VehicleType[]> = {
   moto: ['motorbike', 'bicycle', 'car'],
   transit: ['bus', 'minibus', 'car'],
 };
-/** Same rule as the server: a motorised moto partner shows a plate; a moto-taxi also its vest */
+/**
+ * Same rule as the server: every motor vehicle (moto, car, bus, minibus) shows its plate, only a
+ * bicycle has none; a moto-taxi also its vest. Riders approved before fill it in at their next edit.
+ */
 export const safetyIdsNeeded = (partnerType?: PartnerType, vehicleType?: VehicleType) => ({
-  plate: partnerType === 'moto' && (vehicleType === 'motorbike' || vehicleType === 'car'),
+  plate: Boolean(vehicleType) && vehicleType !== 'bicycle',
   vest: partnerType === 'moto' && vehicleType === 'motorbike',
 });
 export const RIDER_DOCS: RiderDocumentType[] =['national_id', 'driver_license', 'vehicle_registration'];

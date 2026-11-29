@@ -1861,6 +1861,7 @@
     "emptyLinkedText": "Join stores near you to get more deliveries.",
     "findAction": "Find a store",
     "invitesYou": "This store invites you to deliver for them.",
+    "viewStore": "View the store {{name}}",
     "invites_one": "{{count}} invitation",
     "invites_other": "{{count}} invitations",
     "accept": "Accept",
@@ -1961,7 +1962,8 @@
     },
     "plateRequired": "Enter your plate number",
     "vestRequired": "Enter your vest number",
-    "safetyHint": "Required: customers and passengers check it before getting on"
+    "safetyHint": "Required: customers and passengers check it before getting on",
+    "plateHintTransit": "Required: stores and stations check it when handing over parcels"
   },
   "relay": {
     "showTitle": "Your code to show",
