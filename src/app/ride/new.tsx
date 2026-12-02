@@ -13,16 +13,19 @@ import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { KeyboardScroll } from '@/components/ui/KeyboardScroll';
 import { Skeleton } from '@/components/ui/Skeleton';
-import { StackHeader } from '@/components/ui/StackHeader';
+import { HeaderIconButton, StackHeader } from '@/components/ui/StackHeader';
 import { TextField } from '@/components/ui/TextField';
 import { useToast } from '@/components/ui/Toast';
 import { Colors, MaxContentWidth, MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useGetAddressesQuery } from '@/features/address/api';
 import { useEstimateRideQuery, useRequestRideMutation } from '@/features/ride/api';
+import { RideGuide } from '@/features/ride/components/RideGuide';
 import type { RidePlaceInput } from '@/features/ride/types';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import { formatGNF } from '@/lib/format';
 import { CONAKRY, getCurrentPosition, reverseGeocode, type LatLng } from '@/lib/location';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { rideGuideDone } from '@/store/prefsSlice';
 import type { FileRef } from '@/types/api';
 
 type Step = 'pickup' | 'dropoff' | 'review';
@@ -49,6 +52,14 @@ export default function NewRideScreen() {
   const [requestRide, requestState] = useRequestRideMutation();
   // Once the person moves the map or picks a place, a late first GPS fix must not move the pin
   const userMoved = useRef(false);
+  // The 3-step guide the first time (client, 2026-12-02); "?" on the map shows it again
+  const dispatch = useAppDispatch();
+  const guideSeen = useAppSelector((s) => s.prefs.rideGuideSeen);
+  const [showGuide, setShowGuide] = useState(!guideSeen);
+  const closeGuide = () => {
+    setShowGuide(false);
+    if (!guideSeen) dispatch(rideGuideDone());
+  };
 
   const estimate = useEstimateRideQuery(
     { pickup: { lat: pickup?.lat ?? 0, lng: pickup?.lng ?? 0 }, dropoff: { lat: dropoff?.lat ?? 0, lng: dropoff?.lng ?? 0 } },
@@ -126,12 +137,17 @@ export default function NewRideScreen() {
     }
   };
 
+  if (showGuide) return <RideGuide onDone={closeGuide} />;
+
   if (step !== 'review') {
     const saved = addresses.data ?? [];
     return (
       <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
         <View style={styles.inner}>
-          <StackHeader title={step === 'pickup' ? t('ride.new.pickupTitle') : t('ride.new.dropoffTitle')} />
+          <StackHeader
+            title={step === 'pickup' ? t('ride.new.pickupTitle') : t('ride.new.dropoffTitle')}
+            right={<HeaderIconButton icon="help-circle" label={t('ride.guide.again')} onPress={() => setShowGuide(true)} />}
+          />
           <AppText variant="small" color={Colors.textMuted}>
             {step === 'pickup' ? t('ride.new.pickupHint') : t('ride.new.dropoffHint')}
           </AppText>

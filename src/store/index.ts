@@ -6,7 +6,7 @@ import { networkListeners } from '@/lib/network';
 import { StorageKeys, storage } from '@/lib/storage';
 
 import authReducer, { signedIn, signedOut, tokenRefreshed, tokensRotated, userUpdated } from './authSlice';
-import prefsReducer, { languageChosen } from './prefsSlice';
+import prefsReducer, { languageChosen, rideGuideDone } from './prefsSlice';
 
 /** Saves the session and preferences to the device whenever they change. */
 const persistence = createListenerMiddleware();
@@ -33,12 +33,12 @@ persistence.startListening({
 });
 
 persistence.startListening({
-  actionCreator: languageChosen,
+  matcher: isAnyOf(languageChosen, rideGuideDone),
   effect: async (_action, listenerApi) => {
     const { prefs } = listenerApi.getState() as RootState;
     await storage.set(
       StorageKeys.prefs,
-      JSON.stringify({ language: prefs.language, onboarded: prefs.onboarded }),
+      JSON.stringify({ language: prefs.language, onboarded: prefs.onboarded, rideGuideSeen: prefs.rideGuideSeen }),
     );
   },
 });

@@ -103,6 +103,7 @@ function Checkout() {
   const ready = Boolean(address) && (!needsStation || Boolean(station)) && (cart.data?.totalItems ?? 0) > 0;
   const summary = useGetCheckoutSummaryQuery(input, { skip: !ready });
   const noNeighborhood = Boolean(address && needsNeighborhood(address));
+  const waiting = cart.data?.waitingOrder;
 
   const [placeOrder, placeState] = usePlaceOrderMutation();
   const [initiatePayment, payState] = useInitiatePaymentMutation();
@@ -155,6 +156,8 @@ function Checkout() {
         <StackHeader title={t('checkout.title')} />
       </View>
       <KeyboardScroll contentContainerStyle={[styles.inner, styles.content]}>
+        {/* Ordering again replaces the order still waiting for its payment (no double order) */}
+        {waiting && <Banner tone="info" message={t('checkout.replacesWaiting', { number: waiting.orderNumber })} />}
         {/* 1. Address */}
         <Section title={t('checkout.address')} action={address ? t('common.change') : undefined} onAction={() => router.push({ pathname: '/addresses', params: { select: '1' } })}>
           {addresses.isLoading ? (

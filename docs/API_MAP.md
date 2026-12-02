@@ -124,7 +124,7 @@ POST   /favorites/toggle  [public]
 GET    /delivery-rates/calculate  [public]
 GET    /delivery-rates  [...ALL_ROLES]
 GET    /delivery-rates/:id  [...ALL_ROLES]
-GET    /cart  [public]
+GET    /cart  [public]   (+ waitingOrder: my cart order waiting for payment; items stay until paid)
 DELETE /cart  [public]
 POST   /cart/items  [public]
 PATCH  /cart/items/:productId  [public]

@@ -27,6 +27,7 @@ import {
 } from '@/features/orders/api';
 import { CancelSheet, DisputeSheet, ReviewSheet } from '@/features/orders/components/OrderSheets';
 import { PriceSummary } from '@/features/orders/components/PriceSummary';
+import { OrderStageArt } from '@/features/orders/components/OrderStageArt';
 import { SubOrderCard } from '@/features/orders/components/SubOrderCard';
 import { RefundCard } from '@/features/orders/components/RefundCard';
 import { DISPUTE_TONE, ORDER_TONE, paymentBadge, summarizeRefunds } from '@/features/orders/status';
@@ -140,6 +141,8 @@ export default function OrderScreen() {
             <StatusPill label={t(`status.payment.${payBadge.key}`, { amount: formatGNF(payBadge.amount ?? 0) })} tone={payBadge.tone} />
           </View>
         </View>
+
+        <OrderStageArt subOrders={subOrders} />
 
         {/* Money coming back first, where it can't be missed (client, 2026-11-25) */}
         {data.refunds?.map((r) => <RefundCard key={r._id} refund={r} />)}

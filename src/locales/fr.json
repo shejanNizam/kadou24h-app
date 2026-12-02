@@ -353,7 +353,13 @@
     "feesAtCheckout": "Livraison et frais de service calculés à l’étape suivante.",
     "closedBlocksCheckout": "Boutique fermée : {{stores}}. Retirez ces articles pour commander.",
     "checkout": "Passer la commande",
-    "alsoBought": "Les clients ont aussi acheté"
+    "alsoBought": "Les clients ont aussi acheté",
+    "waiting": {
+      "title": "Commande {{number}} en attente de paiement",
+      "text": "Il reste {{amount}} à payer. Vos articles restent dans le panier jusqu’au paiement.",
+      "textDue": "Il reste {{amount}} à payer avant {{time}}. Vos articles restent dans le panier jusqu’au paiement.",
+      "replaceHint": "Si vous repassez commande, elle remplacera celle-ci."
+    }
   },
   "catalog": {
     "noRating": "Nouveau",
@@ -771,7 +777,8 @@
     "payNowFees": "Frais à payer en ligne maintenant",
     "feesPaid": "Frais payés en ligne",
     "payCash": "En espèces à la livraison (articles)",
-    "placeCod": "Payer les frais · {{amount}}"
+    "placeCod": "Payer les frais · {{amount}}",
+    "replacesWaiting": "Cette commande remplacera la commande {{number}} en attente de paiement."
   },
   "payment": {
     "method": {
@@ -916,7 +923,7 @@
     "adminReply": "Réponse de Kadou24h : {{reply}}",
     "chatRider": "Écrire au livreur",
     "unpaidUntil": "Payez avant {{time}} : la boutique reçoit la commande dès le paiement. Sinon elle est annulée et les articles reviennent dans votre panier.",
-    "paymentExpired": "Annulée : le paiement n’a pas été reçu à temps. Les articles sont de retour dans votre panier.",
+    "paymentExpired": "Annulée : le paiement n’a pas été reçu à temps. Vos articles sont dans votre panier.",
     "cancelPart": "Annuler cette boutique",
     "cancelPartTitle": "Annuler la partie {{store}} ?",
     "cancelPartText": "Seuls les articles de {{store}} sont annulés. Les autres boutiques continuent votre commande.",
@@ -926,7 +933,13 @@
     "feesUnpaidUntil": "Payez les frais ({{amount}}) avant {{time}} : la boutique reçoit la commande dès qu’ils sont payés. Sinon elle est annulée et les articles reviennent dans votre panier.",
     "payFees": "Payer les frais · {{amount}}",
     "cancelPartTextFees": "Seuls les articles de {{store}} sont annulés. Les frais de livraison payés en ligne pour cette boutique vous seront remboursés après vérification. Les autres boutiques continuent.",
-    "notAccepted": "Annulée : la boutique n’a pas confirmé la commande à temps. Si vous avez déjà payé, vous serez remboursé."
+    "notAccepted": "Annulée : la boutique n’a pas confirmé la commande à temps. Si vous avez déjà payé, vous serez remboursé.",
+    "replaced": "Remplacée par une nouvelle commande avant le paiement.",
+    "stage": {
+      "preparing": "Votre commande est en préparation",
+      "onTheWay": "Votre commande est en route",
+      "delivered": "Commande livrée. Bonne journée !"
+    }
   },
   "track": {
     "title": "Suivi de livraison",
@@ -1202,7 +1215,7 @@
     "myRequests": "Mes demandes",
     "emptyTitle": "Aucune demande",
     "emptyText": "Vos demandes au support apparaîtront ici.",
-    "new": "Nouvelle demande",
+    "new": "Écrire à l’équipe",
     "typeLabel": "Sujet",
     "urgencyLabel": "Urgence",
     "subject": "Titre",
@@ -1239,7 +1252,14 @@
       "resolved": "Résolue",
       "closed": "Fermée"
     },
-    "contact": "Contacter le support"
+    "contact": "Contacter le support",
+    "writeToTeam": "Écrire à l’équipe",
+    "hello": "Bonjour {{name}} 👋",
+    "helloNoName": "Bonjour 👋",
+    "howCanWeHelp": "Comment pouvons-nous vous aider ?",
+    "teamTitle": "Écrire à l’équipe",
+    "teamText": "Une personne de l’équipe Kadou24h vous répond ici, par écrit. Vous recevez une notification.",
+    "emptyFriendly": "Vous n’avez encore rien demandé. Nous sommes là si vous avez besoin."
   },
   "vehicle": {
     "motorbike": "Moto",
@@ -2715,6 +2735,18 @@
       "range": "Prix conseillé {{fare}} · un chauffeur peut demander jusqu’à {{max}} (pluie, nuit, route difficile). Vous choisissez.",
       "offersTitle_one": "{{count}} offre de chauffeur",
       "offersTitle_other": "{{count}} offres de chauffeurs"
+    },
+    "guide": {
+      "title": "Commander une moto-taxi",
+      "pickupTitle": "Départ",
+      "pickupText": "Mettez le point sur votre départ. Puis confirmez.",
+      "dropoffTitle": "Arrivée",
+      "dropoffText": "Déplacez le point sur votre arrivée. Puis confirmez.",
+      "priceTitle": "Prix",
+      "priceText": "Vous voyez le prix avant de partir.",
+      "start": "J’ai compris",
+      "skip": "Passer",
+      "again": "Comment ça marche ?"
     }
   },
   "history": {
@@ -2729,13 +2761,13 @@
     "holdHintRides": "Appuyez longuement sur une course terminée pour la supprimer de votre historique."
   },
   "assistant": {
-    "title": "Assistant Kadou24h",
-    "entryTitle": "Poser une question à l'assistant",
-    "entryText": "Réponse immédiate, 24 h/24. Sinon, il transmet à notre équipe.",
-    "welcome": "Bonjour ! Je suis l'assistant Kadou24h. Posez-moi une question sur vos commandes, la livraison, les paiements ou l'application.",
-    "notice": "Réponses automatiques : elles peuvent contenir des erreurs. Ne partagez jamais un mot de passe, un code SMS ou un code de livraison.",
+    "title": "Elhadji, assistant Kadou24h",
+    "entryTitle": "Demander à Elhadji",
+    "entryText": "Notre assistant répond tout de suite, 24 h/24. S’il ne peut pas vous aider, il transmet à l’équipe.",
+    "welcome": "Bonjour ! Je suis Elhadji, l’assistant de Kadou24h. Posez-moi une question sur vos commandes, la livraison, les paiements ou l’application.",
+    "notice": "Réponses automatiques : elles peuvent contenir des erreurs. Ne partagez jamais un mot de passe ou un code SMS. Donnez le code de livraison seulement au livreur, colis en main.",
     "placeholder": "Écrivez votre question…",
-    "thinking": "L'assistant écrit…",
+    "thinking": "Elhadji écrit…",
     "needsHuman": "Notre équipe peut s'en occuper. Envoyez-lui cette conversation.",
     "handOff": "Envoyer à l'équipe",
     "talkToPerson": "Parler à une personne",
@@ -2764,6 +2796,8 @@
       "getDeliveries": "Comment recevoir des livraisons ?",
       "withdraw": "Comment retirer mes gains ?",
       "deliveryCode": "À quoi sert le code de livraison ?"
-    }
+    },
+    "name": "Elhadji",
+    "role": "Assistant Kadou24h"
   }
 }

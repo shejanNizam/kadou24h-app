@@ -6,18 +6,22 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/ui/AppText';
 import { Button } from '@/components/ui/Button';
-import { EmptyState } from '@/components/ui/EmptyState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StackHeader } from '@/components/ui/StackHeader';
 import { StatusPill } from '@/components/ui/StatusPill';
 import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { AssistantAvatar } from '@/features/assistant/components/AssistantAvatar';
 import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
 import { useGetMyTicketsInfiniteQuery, useGetPublicSettingsQuery, type SupportTicket } from '@/features/profile/api';
 import { TICKET_TONE } from '@/features/profile/ticketStatus';
 import { useAppSelector } from '@/store/hooks';
 
-/** My support requests + "New request". WhatsApp only if the admin set a number. */
+/**
+ * Help and support, warmer (client, 2026-12-02): a greeting by first name, two ways to get
+ * help (Elhadji answers at once; the team answers in writing, here), WhatsApp if the admin set
+ * a number, then my requests. "Write to the team" stays at the bottom, always in reach.
+ */
 export default function SupportScreen() {
   const { t } = useTranslation();
   const signedIn = useAppSelector((s) => s.auth.status === 'signedIn');
@@ -27,10 +31,12 @@ export default function SupportScreen() {
 
 function Support() {
   const { t } = useTranslation();
+  const firstName = useAppSelector((s) => s.auth.user?.name?.trim().split(/\s+/)[0]);
   const result = useGetMyTicketsInfiniteQuery();
   const settings = useGetPublicSettingsQuery();
   const tickets = result.data?.pages.flatMap((p) => p.data) ?? [];
   const whatsapp = settings.data?.whatsappSupportNumber?.replace(/\D/g, '');
+  const assistant = settings.data?.assistant?.available;
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
@@ -45,17 +51,19 @@ function Support() {
         refreshControl={<RefreshControl refreshing={result.isFetching && !result.isLoading && !result.isFetchingNextPage} onRefresh={() => void result.refetch()} />}
         ListHeaderComponent={
           <View style={styles.header}>
-            <AppText variant="body" color={Colors.textMuted}>
-              {t('support.intro')}
-            </AppText>
-            {settings.data?.assistant?.available && (
+            <View style={styles.greeting}>
+              <AppText variant="h2">{firstName ? t('support.hello', { name: firstName }) : t('support.helloNoName')}</AppText>
+              <AppText variant="body" color={Colors.textMuted}>
+                {t('support.howCanWeHelp')}
+              </AppText>
+            </View>
+
+            {assistant && (
               <Pressable
                 onPress={() => router.push('/assistant')}
                 accessibilityRole="button"
-                style={({ pressed }) => [styles.assistant, pressed && styles.pressed]}>
-                <View style={styles.assistantIcon}>
-                  <Feather name="cpu" size={20} color={Colors.primary} />
-                </View>
+                style={({ pressed }) => [styles.option, styles.optionAssistant, pressed && styles.pressed]}>
+                <AssistantAvatar size={48} />
                 <View style={styles.flex}>
                   <AppText variant="title">{t('assistant.entryTitle')}</AppText>
                   <AppText variant="small" color={Colors.textMuted}>
@@ -65,14 +73,30 @@ function Support() {
                 <Feather name="chevron-right" size={20} color={Colors.textMuted} />
               </Pressable>
             )}
+
+            <Pressable
+              onPress={() => router.push('/support-new')}
+              accessibilityRole="button"
+              style={({ pressed }) => [styles.option, pressed && styles.pressed]}>
+              <View style={styles.teamIcon}>
+                <Feather name="users" size={22} color={Colors.primary} />
+              </View>
+              <View style={styles.flex}>
+                <AppText variant="title">{t('support.teamTitle')}</AppText>
+                <AppText variant="small" color={Colors.textMuted}>
+                  {t('support.teamText')}
+                </AppText>
+              </View>
+              <Feather name="chevron-right" size={20} color={Colors.textMuted} />
+            </Pressable>
+
             {whatsapp ? (
               <Button title={t('support.whatsapp')} variant="outline" icon="message-circle" onPress={() => void Linking.openURL(`https://wa.me/${whatsapp}`)} />
             ) : null}
-            {tickets.length > 0 && (
-              <AppText variant="title" style={styles.subtitle}>
-                {t('support.myRequests')}
-              </AppText>
-            )}
+
+            <AppText variant="title" style={styles.subtitle}>
+              {t('support.myRequests')}
+            </AppText>
           </View>
         }
         ListEmptyComponent={
@@ -85,7 +109,12 @@ function Support() {
           ) : result.isError ? (
             <ErrorState error={result.error} onRetry={() => void result.refetch()} />
           ) : (
-            <EmptyState icon="life-buoy" title={t('support.emptyTitle')} message={t('support.emptyText')} />
+            <View style={styles.empty}>
+              <Feather name="smile" size={22} color={Colors.textSubtle} />
+              <AppText variant="small" color={Colors.textMuted} style={styles.flex}>
+                {t('support.emptyFriendly')}
+              </AppText>
+            </View>
           )
         }
         ListFooterComponent={result.isFetchingNextPage ? <ActivityIndicator color={Colors.primary} /> : undefined}
@@ -95,7 +124,7 @@ function Support() {
         onEndReachedThreshold={0.5}
       />
       <View style={[styles.inner, styles.footer]}>
-        <Button title={t('support.new')} icon="plus" onPress={() => router.push('/support-new')} />
+        <Button title={t('support.writeToTeam')} icon="edit-2" onPress={() => router.push('/support-new')} />
       </View>
     </SafeAreaView>
   );
@@ -129,12 +158,15 @@ const styles = StyleSheet.create({
   inner: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingHorizontal: Spacing.xl },
   list: { gap: Spacing.md, paddingBottom: Spacing.xxl, flexGrow: 1 },
   header: { gap: Spacing.md },
+  greeting: { gap: Spacing.xs, paddingTop: Spacing.xs, paddingBottom: Spacing.sm },
   subtitle: { marginTop: Spacing.sm },
   card: { gap: Spacing.xs, padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border },
   pressed: { opacity: 0.85 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   flex: { flex: 1 },
-  assistant: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.primaryBorder, backgroundColor: Colors.primarySoft },
-  assistantIcon: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colors.background, alignItems: 'center', justifyContent: 'center' },
+  option: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border },
+  optionAssistant: { borderColor: Colors.primaryBorder, backgroundColor: Colors.primarySoft },
+  teamIcon: { width: 48, height: 48, borderRadius: 24, backgroundColor: Colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  empty: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, padding: Spacing.lg, borderRadius: Radius.lg, backgroundColor: Colors.surface },
   footer: { paddingVertical: Spacing.md, borderTopWidth: 1, borderTopColor: Colors.border },
 });

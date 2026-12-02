@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/ui/AppText';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Illustrations } from '@/constants/illustrations';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { StatusPill } from '@/components/ui/StatusPill';
@@ -86,6 +87,7 @@ function Orders() {
           ) : (
             <EmptyState
               icon="shopping-bag"
+              illustration={Illustrations.noOrders}
               title={t(`orders.empty.${tab}`)}
               message={tab === 'all' ? t('orders.emptyText') : undefined}
               actionLabel={tab === 'all' ? t('cart.startShopping') : undefined}

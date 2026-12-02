@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/ui/AppText';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Illustrations } from '@/constants/illustrations';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
@@ -54,7 +55,7 @@ export function ConversationList({ mode, emptyText }: { mode: AppMode; emptyText
           ) : result.isError ? (
             <ErrorState error={result.error} onRetry={() => void result.refetch()} />
           ) : (
-            <EmptyState icon="message-circle" title={t('chat.emptyTitle')} message={emptyText} />
+            <EmptyState icon="message-circle" illustration={Illustrations.envelope} title={t('chat.emptyTitle')} message={emptyText} />
           )
         }
         ListFooterComponent={

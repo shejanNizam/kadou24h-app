@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Illustrations } from '@/constants/illustrations';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { StackHeader } from '@/components/ui/StackHeader';
 import { Colors, MaxContentWidth, Spacing } from '@/constants/theme';
@@ -38,6 +39,7 @@ export default function FavoritesScreen() {
           empty={
             <EmptyState
               icon="heart"
+              illustration={Illustrations.noFavorites}
               title={t('favorites.emptyTitle')}
               message={t('favorites.emptyText')}
               actionLabel={t('cart.startShopping')}

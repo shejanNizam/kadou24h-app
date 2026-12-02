@@ -8,8 +8,23 @@ import { Colors, MinTouch, Spacing } from '@/constants/theme';
 
 import { AppText } from './AppText';
 
-/** Back arrow + title (+ actions) for pushed screens. Falls back to Home on web deep links. */
-export function StackHeader({ title, right, transparent }: { title?: string; right?: ReactNode; transparent?: boolean }) {
+/**
+ * Back arrow + title (+ actions) for pushed screens. Falls back to Home on web deep links.
+ * `avatar` + `subtitle`: a chat-like header (who you talk to, and what they are).
+ */
+export function StackHeader({
+  title,
+  right,
+  transparent,
+  avatar,
+  subtitle,
+}: {
+  title?: string;
+  right?: ReactNode;
+  transparent?: boolean;
+  avatar?: ReactNode;
+  subtitle?: string;
+}) {
   const { t } = useTranslation();
   const back = () => (router.canGoBack() ? router.back() : router.replace('/home'));
   return (
@@ -22,9 +37,21 @@ export function StackHeader({ title, right, transparent }: { title?: string; rig
         style={[styles.icon, transparent && styles.iconOnImage]}>
         <Feather name="arrow-left" size={22} color={Colors.text} />
       </Pressable>
-      <AppText variant="title" numberOfLines={1} style={styles.title} accessibilityRole="header">
-        {title ?? ''}
-      </AppText>
+      {avatar}
+      {subtitle ? (
+        <View style={styles.title}>
+          <AppText variant="title" numberOfLines={1} accessibilityRole="header">
+            {title ?? ''}
+          </AppText>
+          <AppText variant="caption" color={Colors.textMuted} numberOfLines={1}>
+            {subtitle}
+          </AppText>
+        </View>
+      ) : (
+        <AppText variant="title" numberOfLines={1} style={styles.title} accessibilityRole="header">
+          {title ?? ''}
+        </AppText>
+      )}
       <View style={styles.right}>{right}</View>
     </View>
   );

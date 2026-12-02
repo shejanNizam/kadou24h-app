@@ -21,8 +21,10 @@ import {
 } from '@/features/orders/api';
 import type { Payment } from '@/features/orders/types';
 import { useSocketEvent } from '@/hooks/useSocketEvent';
+import { api } from '@/lib/api/api';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import { formatGNF } from '@/lib/format';
+import { useAppDispatch } from '@/store/hooks';
 
 /**
  * "Paiement en attente" — shared by every online payment (order, job, CV…).
@@ -38,6 +40,7 @@ export default function PaymentScreen() {
   });
   const [initiate, retryState] = useInitiatePaymentMutation();
   const [devConfirm, devState] = useDevConfirmPaymentMutation();
+  const dispatch = useAppDispatch();
 
   useSocketEvent<{ paymentId: string }>('payment:successful', (p) => {
     if (p.paymentId === id) void refetch();
@@ -57,9 +60,11 @@ export default function PaymentScreen() {
   }, [status, payment?.checkoutUrl, refetch]);
   useEffect(() => {
     if (status !== 'success' || !payment) return;
+    // An order paid from the cart: its items left the cart (server) — show it at once
+    if (payment.purpose === 'order') dispatch(api.util.invalidateTags(['Cart', 'Order']));
     const timer = setTimeout(() => goNext(payment, orderId), 1200);
     return () => clearTimeout(timer);
-  }, [status, payment, orderId]);
+  }, [status, payment, orderId, dispatch]);
 
   const retry = async () => {
     if (!payment || !isOnlinePayment(payment.method)) return;

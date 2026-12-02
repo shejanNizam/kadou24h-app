@@ -40,6 +40,19 @@ export interface Cart {
   groupedByVendor: CartStoreGroup[];
   /** Out of stock / removed / store closed — kept so the user sees why */
   unavailableItems: CartItem[];
+  /**
+   * My latest order placed from this cart, still waiting for its online payment. The items stay
+   * in the cart until it is paid; ordering again replaces it (client, 2026-12-02).
+   */
+  waitingOrder?: WaitingOrder | null;
+}
+
+export interface WaitingOrder {
+  _id: string;
+  orderNumber: string;
+  /** Online part to pay now (cash on delivery: the fees) */
+  amountToPay: number;
+  paymentDueAt?: string;
 }
 
 export const cartApi = api.injectEndpoints({

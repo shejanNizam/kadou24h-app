@@ -14,6 +14,7 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/Button';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Illustrations } from '@/constants/illustrations';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { PhoneField } from '@/components/ui/PhoneField';
 import { StackHeader } from '@/components/ui/StackHeader';
@@ -104,6 +105,7 @@ function ApplicationState({ store }: { store: MyStore }) {
       </View>
       <EmptyState
         icon={icon}
+        illustration={status === 'approved' ? Illustrations.accountApproved : status === 'pending' ? Illustrations.accountPending : undefined}
         title={t(`kyc.state.${status}.title`)}
         message={status === 'suspended' && store.reviewNote ? store.reviewNote : t(`kyc.state.${status}.text`, { store: store.storeName ?? '' })}
         actionLabel={

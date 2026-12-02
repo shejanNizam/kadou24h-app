@@ -10,6 +10,7 @@ import { Banner } from '@/components/ui/Banner';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Illustrations } from '@/constants/illustrations';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { StackHeader } from '@/components/ui/StackHeader';
 import { TextField } from '@/components/ui/TextField';
@@ -65,6 +66,7 @@ export default function WithdrawScreen() {
       <SafeAreaView style={styles.safe}>
         <EmptyState
           icon="check-circle"
+          illustration={Illustrations.withdrawalPending}
           title={t('withdraw.sentTitle')}
           message={t('withdraw.sentText', { number: done.requestNumber, amount: formatGNF(done.netAmount) })}
           actionLabel={t('earnings.withdrawals')}

@@ -7,12 +7,15 @@ interface PrefsState {
   language: Language;
   /** The first-launch language screen was completed. */
   onboarded: boolean;
+  /** The moto-taxi guide (3 steps before the map) was seen or skipped */
+  rideGuideSeen: boolean;
 }
 
 const initialState: PrefsState = {
   loaded: false,
   language: Language.fr,
   onboarded: false,
+  rideGuideSeen: false,
 };
 
 const prefsSlice = createSlice({
@@ -27,8 +30,11 @@ const prefsSlice = createSlice({
       state.language = action.payload;
       state.onboarded = true;
     },
+    rideGuideDone(state) {
+      state.rideGuideSeen = true;
+    },
   },
 });
 
-export const { prefsLoaded, languageChosen } = prefsSlice.actions;
+export const { prefsLoaded, languageChosen, rideGuideDone } = prefsSlice.actions;
 export default prefsSlice.reducer;

@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/ui/AppText';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Illustrations } from '@/constants/illustrations';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { StackHeader } from '@/components/ui/StackHeader';
@@ -171,7 +172,7 @@ export default function NotificationsScreen() {
             isLoading ? (
               <ActivityIndicator color={Colors.primary} style={styles.loading} />
             ) : (
-              <EmptyState icon="bell" title={t('notifications.emptyTitle')} message={t('notifications.emptyText')} />
+              <EmptyState icon="bell" illustration={Illustrations.envelope} title={t('notifications.emptyTitle')} message={t('notifications.emptyText')} />
             )
           }
         />

@@ -131,7 +131,7 @@ export interface SubOrder {
   status: SubOrderStatus;
   estimatedDeliveryAt?: string;
   /** code says why Kadou24h cancelled it by itself (by = system): the reason text is English */
-  cancellation?: { by: 'customer' | 'vendor' | 'admin' | 'system'; code?: 'payment_expired' | 'not_accepted'; reason: string; at: string };
+  cancellation?: { by: 'customer' | 'vendor' | 'admin' | 'system'; code?: 'payment_expired' | 'not_accepted' | 'replaced'; reason: string; at: string };
   /** When the store got it: it must accept within settings.orders.acceptMinutes */
   awaitingSince?: string;
   /** COD: what this store's rider collects */

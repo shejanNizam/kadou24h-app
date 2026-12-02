@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Chip } from '@/components/ui/Chip';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Illustrations } from '@/constants/illustrations';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { KeyboardScroll } from '@/components/ui/KeyboardScroll';
 import { StackHeader } from '@/components/ui/StackHeader';
@@ -98,6 +99,7 @@ function ApplicationState({ rider }: { rider: MyRider }) {
       </View>
       <EmptyState
         icon={icon}
+        illustration={status === 'approved' ? Illustrations.accountApproved : status === 'pending' ? Illustrations.accountPending : undefined}
         title={t(`kycRider.state.${status}.title`)}
         message={status === 'suspended' && rider.reviewNote ? rider.reviewNote : t(`kycRider.state.${status}.text`)}
         actionLabel={canOpen ? (isLoading ? t('common.loading') : t('kycRider.openRiderMode')) : status === 'suspended' ? t('support.contact') : t('kyc.goHome')}

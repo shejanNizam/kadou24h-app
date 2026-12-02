@@ -353,7 +353,13 @@
     "feesAtCheckout": "Delivery and service fees are calculated at the next step.",
     "closedBlocksCheckout": "Store closed: {{stores}}. Remove these items to order.",
     "checkout": "Checkout",
-    "alsoBought": "Customers also bought"
+    "alsoBought": "Customers also bought",
+    "waiting": {
+      "title": "Order {{number}} waiting for payment",
+      "text": "{{amount}} left to pay. Your items stay in the cart until it is paid.",
+      "textDue": "{{amount}} left to pay before {{time}}. Your items stay in the cart until it is paid.",
+      "replaceHint": "If you order again, the new order will replace this one."
+    }
   },
   "catalog": {
     "noRating": "New",
@@ -771,7 +777,8 @@
     "payNowFees": "Fees to pay online now",
     "feesPaid": "Fees paid online",
     "payCash": "Cash on delivery (items)",
-    "placeCod": "Pay the fees · {{amount}}"
+    "placeCod": "Pay the fees · {{amount}}",
+    "replacesWaiting": "This order will replace order {{number}}, still waiting for payment."
   },
   "payment": {
     "method": {
@@ -916,7 +923,7 @@
     "adminReply": "Kadou24h reply: {{reply}}",
     "chatRider": "Message the rider",
     "unpaidUntil": "Pay before {{time}}: the store receives the order as soon as it is paid. Otherwise it is cancelled and the items go back to your cart.",
-    "paymentExpired": "Cancelled: the payment was not received in time. The items are back in your cart.",
+    "paymentExpired": "Cancelled: the payment was not received in time. Your items are in your cart.",
     "cancelPart": "Cancel this store",
     "cancelPartTitle": "Cancel the {{store}} part?",
     "cancelPartText": "Only the {{store}} items are cancelled. The other stores carry on with your order.",
@@ -926,7 +933,13 @@
     "feesUnpaidUntil": "Pay the fees ({{amount}}) before {{time}}: the store receives the order as soon as they are paid. Otherwise it is cancelled and the items go back to your cart.",
     "payFees": "Pay the fees · {{amount}}",
     "cancelPartTextFees": "Only the {{store}} items are cancelled. The delivery fee you paid online for this store will be refunded after review. The other stores carry on.",
-    "notAccepted": "Cancelled: the store didn’t confirm the order in time. If you already paid, you will be refunded."
+    "notAccepted": "Cancelled: the store didn’t confirm the order in time. If you already paid, you will be refunded.",
+    "replaced": "Replaced by a new order before payment.",
+    "stage": {
+      "preparing": "Your order is being prepared",
+      "onTheWay": "Your order is on its way",
+      "delivered": "Order delivered. Have a nice day!"
+    }
   },
   "track": {
     "title": "Delivery tracking",
@@ -1202,7 +1215,7 @@
     "myRequests": "My requests",
     "emptyTitle": "No requests yet",
     "emptyText": "Your support requests will show up here.",
-    "new": "New request",
+    "new": "Write to the team",
     "typeLabel": "Topic",
     "urgencyLabel": "Urgency",
     "subject": "Title",
@@ -1239,7 +1252,14 @@
       "resolved": "Resolved",
       "closed": "Closed"
     },
-    "contact": "Contact support"
+    "contact": "Contact support",
+    "writeToTeam": "Write to the team",
+    "hello": "Hello {{name}} 👋",
+    "helloNoName": "Hello 👋",
+    "howCanWeHelp": "How can we help you?",
+    "teamTitle": "Write to the team",
+    "teamText": "A person from the Kadou24h team answers you here, in writing. You get a notification.",
+    "emptyFriendly": "You haven't asked anything yet. We're here if you need us."
   },
   "vehicle": {
     "motorbike": "Motorbike",
@@ -2715,6 +2735,18 @@
       "range": "Suggested price {{fare}} · a rider may ask up to {{max}} (rain, night, bad road). You choose.",
       "offersTitle_one": "{{count}} rider offer",
       "offersTitle_other": "{{count}} rider offers"
+    },
+    "guide": {
+      "title": "Order a moto-taxi",
+      "pickupTitle": "Start",
+      "pickupText": "Put the pin on your start. Then confirm.",
+      "dropoffTitle": "Destination",
+      "dropoffText": "Move the pin to your destination. Then confirm.",
+      "priceTitle": "Price",
+      "priceText": "You see the price before you leave.",
+      "start": "Got it",
+      "skip": "Skip",
+      "again": "How does it work?"
     }
   },
   "history": {
@@ -2729,13 +2761,13 @@
     "holdHintRides": "Press and hold a finished ride to delete it from your history."
   },
   "assistant": {
-    "title": "Kadou24h assistant",
-    "entryTitle": "Ask the assistant",
-    "entryText": "Instant answers, 24/7. Otherwise it passes you to our team.",
-    "welcome": "Hello! I am the Kadou24h assistant. Ask me about your orders, delivery, payments or the app.",
-    "notice": "Automatic answers: they may contain mistakes. Never share a password, an SMS code or a delivery code.",
+    "title": "Elhadji, Kadou24h assistant",
+    "entryTitle": "Ask Elhadji",
+    "entryText": "Our assistant answers right away, 24/7. If it can't help, it passes you to the team.",
+    "welcome": "Hello! I am Elhadji, Kadou24h assistant. Ask me a question about your orders, delivery, payments or the app.",
+    "notice": "Automatic responses: they may contain errors. Never share a password or an SMS code. Only give the delivery code to the courier, package in hand.",
     "placeholder": "Type your question…",
-    "thinking": "The assistant is typing…",
+    "thinking": "Elhadji is typing…",
     "needsHuman": "Our team can take care of this. Send them this conversation.",
     "handOff": "Send to the team",
     "talkToPerson": "Talk to a person",
@@ -2764,6 +2796,8 @@
       "getDeliveries": "How do I get deliveries?",
       "withdraw": "How do I withdraw my earnings?",
       "deliveryCode": "What is the delivery code for?"
-    }
+    },
+    "name": "Elhadji",
+    "role": "Kadou24h assistant"
   }
 }

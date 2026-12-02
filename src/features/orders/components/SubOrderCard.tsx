@@ -68,7 +68,13 @@ export function SubOrderCard({
             message={
               // Cancelled by Kadou24h itself: the server's reason is English, say it in the user's language
               subOrder.cancellation.by === 'system'
-                ? t(subOrder.cancellation.code === 'not_accepted' ? 'order.notAccepted' : 'order.paymentExpired')
+                ? t(
+                    subOrder.cancellation.code === 'not_accepted'
+                      ? 'order.notAccepted'
+                      : subOrder.cancellation.code === 'replaced'
+                        ? 'order.replaced'
+                        : 'order.paymentExpired',
+                  )
                 : t('order.cancelledBy', { by: t(`order.by.${subOrder.cancellation.by}`), reason: subOrder.cancellation.reason })
             }
           />

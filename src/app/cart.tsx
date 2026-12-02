@@ -25,6 +25,7 @@ import {
   useUpdateCartQtyMutation,
   type CartItem,
   type CartStoreGroup,
+  type WaitingOrder,
 } from '@/features/cart/api';
 import { AddToCartControl } from '@/features/cart/components/AddToCartControl';
 import { ProductCard } from '@/features/catalog/components/ProductCard';
@@ -52,6 +53,7 @@ function Cart() {
   const unavailable = data?.unavailableItems ?? [];
   const closedStores = groups.filter((g) => !g.isOpen);
   const empty = !isLoading && groups.length === 0 && unavailable.length === 0;
+  const waiting = data?.waitingOrder;
 
   const onClear = async () => {
     try {
@@ -83,18 +85,26 @@ function Cart() {
       ) : isError ? (
         <ErrorState error={error} onRetry={refetch} />
       ) : empty ? (
-        <EmptyState
-          icon="shopping-cart"
-          title={t('cart.emptyTitle')}
-          message={t('cart.emptyText')}
-          actionLabel={t('cart.startShopping')}
-          onAction={() => router.replace('/home')}
-        />
+        <>
+          {waiting && (
+            <View style={styles.inner}>
+              <WaitingOrderCard order={waiting} />
+            </View>
+          )}
+          <EmptyState
+            icon="shopping-cart"
+            title={t('cart.emptyTitle')}
+            message={t('cart.emptyText')}
+            actionLabel={t('cart.startShopping')}
+            onAction={() => router.replace('/home')}
+          />
+        </>
       ) : (
         <>
           <ScrollView
             contentContainerStyle={[styles.inner, styles.content]}
             refreshControl={<RefreshControl refreshing={isFetching && !isLoading} onRefresh={() => void refetch()} />}>
+            {waiting && <WaitingOrderCard order={waiting} />}
             {groups.length > 1 && <Banner tone="info" message={t('cart.multiStore', { count: groups.length })} />}
             {groups.map((g) => (
               <StoreGroup key={g.vendorId} group={g} />
@@ -263,8 +273,35 @@ function UnavailableItems({ items }: { items: CartItem[] }) {
   );
 }
 
+/**
+ * An order placed from this cart that still waits for its payment (the payment screen was
+ * left): pay it from its page, or order again to replace it. The items stay in the cart.
+ */
+function WaitingOrderCard({ order }: { order: WaitingOrder }) {
+  const { t, i18n } = useTranslation();
+  const due = order.paymentDueAt ? new Date(order.paymentDueAt).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }) : null;
+  return (
+    <View style={[styles.card, styles.waiting]}>
+      <View style={styles.row}>
+        <Feather name="clock" size={18} color={Colors.warning} />
+        <AppText variant="bodyMedium" style={styles.flex}>
+          {t('cart.waiting.title', { number: order.orderNumber })}
+        </AppText>
+      </View>
+      <AppText variant="small" color={Colors.textMuted}>
+        {due ? t('cart.waiting.textDue', { amount: formatGNF(order.amountToPay), time: due }) : t('cart.waiting.text', { amount: formatGNF(order.amountToPay) })}
+      </AppText>
+      <Button title={t('order.payNow')} icon="credit-card" size="sm" onPress={() => router.push({ pathname: '/order/[id]', params: { id: order._id } })} />
+      <AppText variant="caption" color={Colors.textMuted}>
+        {t('cart.waiting.replaceHint')}
+      </AppText>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.surface },
+  waiting: { borderColor: Colors.warning, gap: Spacing.sm },
   inner: { width: '100%', maxWidth: MaxContentWidth, alignSelf: 'center', paddingHorizontal: Spacing.xl },
   gap: { gap: Spacing.md },
   hList: { gap: Spacing.md, paddingRight: Spacing.xl },

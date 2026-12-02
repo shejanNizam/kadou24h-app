@@ -18,6 +18,7 @@ import { HeaderIconButton, StackHeader } from '@/components/ui/StackHeader';
 import { TextField } from '@/components/ui/TextField';
 import { useToast } from '@/components/ui/Toast';
 import { Colors, Fonts, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
+import { AssistantAvatar } from '@/features/assistant/components/AssistantAvatar';
 import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
 import {
   useAskAssistantMutation,
@@ -96,7 +97,9 @@ function Assistant() {
   const header = (
     <View style={styles.inner}>
       <StackHeader
-        title={t('assistant.title')}
+        title={t('assistant.name')}
+        subtitle={t('assistant.role')}
+        avatar={<AssistantAvatar size={38} />}
         right={hasQuestion ? <HeaderIconButton icon="rotate-ccw" label={t('assistant.restart')} onPress={() => setConfirmReset(true)} /> : undefined}
       />
     </View>
@@ -129,7 +132,7 @@ function Assistant() {
           icon="cpu"
           title={t('assistant.unavailableTitle')}
           message={t('assistant.unavailableText')}
-          actionLabel={t('support.new')}
+          actionLabel={t('support.writeToTeam')}
           onAction={() => router.replace('/support-new')}
         />
       </SafeAreaView>
@@ -264,8 +267,12 @@ function Welcome({
   const { t } = useTranslation();
   return (
     <View style={styles.welcome}>
-      <View style={[styles.bubble, styles.theirs]}>
-        <AppText variant="body">{t('assistant.welcome')}</AppText>
+      {/* The welcome stands apart from the answers: a very light purple (client, 2026-12-02) */}
+      <View style={styles.welcomeRow}>
+        <AssistantAvatar size={32} />
+        <View style={[styles.bubble, styles.welcomeBubble]}>
+          <AppText variant="body">{t('assistant.welcome')}</AppText>
+        </View>
       </View>
       <View style={styles.notice}>
         <Feather name="shield" size={14} color={Colors.info} />
@@ -285,7 +292,7 @@ function Welcome({
 }
 
 function Bubble({ message: m }: { message: AssistantMessage }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const mine = m.role === 'user';
   const time = new Date(m.createdAt).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
   return (
@@ -293,9 +300,9 @@ function Bubble({ message: m }: { message: AssistantMessage }) {
       <View style={[styles.bubble, mine ? styles.mine : styles.theirs, m.pending && styles.pending]}>
         {!mine && (
           <View style={styles.botLabel}>
-            <Feather name="cpu" size={12} color={Colors.primary} />
+            <AssistantAvatar size={16} />
             <AppText variant="caption" color={Colors.primary}>
-              Kadou24h
+              {t('assistant.name')}
             </AppText>
           </View>
         )}
@@ -318,6 +325,15 @@ const styles = StyleSheet.create({
   loading: { gap: Spacing.md, paddingTop: Spacing.lg },
   thread: { paddingVertical: Spacing.md, gap: Spacing.xs, flexGrow: 1, justifyContent: 'flex-end' },
   welcome: { gap: Spacing.sm, marginBottom: Spacing.sm },
+  welcomeRow: { flexDirection: 'row', alignItems: 'flex-end', gap: Spacing.sm },
+  welcomeBubble: {
+    flexShrink: 1,
+    backgroundColor: Colors.primarySoft,
+    borderBottomLeftRadius: Radius.sm / 2,
+    borderWidth: 1,
+    borderColor: Colors.primaryBorder,
+    paddingBottom: Spacing.sm,
+  },
   notice: {
     flexDirection: 'row',
     gap: Spacing.sm,
@@ -341,7 +357,7 @@ const styles = StyleSheet.create({
     borderColor: Colors.border,
   },
   pending: { opacity: 0.6 },
-  botLabel: { flexDirection: 'row', alignItems: 'center', gap: 4, marginBottom: 2 },
+  botLabel: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4 },
   time: { fontSize: 10, lineHeight: 14, marginTop: 2 },
   typing: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, paddingBottom: Spacing.sm },
   handOffCard: {

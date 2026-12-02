@@ -25,10 +25,10 @@ export async function bootstrap(dispatch: AppDispatch) {
     storage.get(StorageKeys.session),
   ]);
 
-  const prefs = parse<{ language?: Language; onboarded?: boolean }>(rawPrefs);
+  const prefs = parse<{ language?: Language; onboarded?: boolean; rideGuideSeen?: boolean }>(rawPrefs);
   const language = prefs?.language ?? deviceLanguage();
   await i18n.changeLanguage(language);
-  dispatch(prefsLoaded({ language, onboarded: Boolean(prefs?.onboarded) }));
+  dispatch(prefsLoaded({ language, onboarded: Boolean(prefs?.onboarded), rideGuideSeen: Boolean(prefs?.rideGuideSeen) }));
 
   const session = parse<Session>(rawSession);
   const valid = session?.accessToken && session.refreshToken && session.user?._id ? session : null;
