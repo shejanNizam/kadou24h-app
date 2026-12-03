@@ -97,6 +97,11 @@ export default function OrderScreen() {
         }
       : undefined;
   const cancellable = canCancelOrder(order, subOrders);
+  const isPickup = order.deliveryType === 'station_pickup' || (order.deliveryType === 'town_route' && subOrders.length > 0 && subOrders.every((s) => s.route && s.route.receive !== 'home'));
+  const deliveryLabel =
+    order.deliveryType === 'town_route'
+      ? t(order.receive === 'pickup' || isPickup ? 'checkout.receive.pickup' : 'checkout.receive.home')
+      : t(`checkout.type.${order.deliveryType}`);
   const myDisputes = (disputes.data?.data ?? []).filter((d) => (typeof d.orderId === 'string' ? d.orderId : d.orderId._id) === order._id);
   const placedAt = new Date(order.placedAt ?? order.createdAt).toLocaleString(i18n.language, {
     day: 'numeric',
@@ -136,7 +141,7 @@ export default function OrderScreen() {
           </View>
           <View style={styles.row}>
             <AppText variant="small" color={Colors.textMuted} style={styles.flex}>
-              {t(`payment.method.${order.paymentMethod}`)} · {t(`checkout.type.${order.deliveryType}`)}
+              {t(`payment.method.${order.paymentMethod}`)} · {deliveryLabel}
             </AppText>
             <StatusPill label={t(`status.payment.${payBadge.key}`, { amount: formatGNF(payBadge.amount ?? 0) })} tone={payBadge.tone} />
           </View>
@@ -204,7 +209,7 @@ export default function OrderScreen() {
         ))}
 
         <View style={styles.card}>
-          <AppText variant="title">{order.deliveryType === 'station_pickup' ? t('order.pickupBy') : t('order.deliverTo')}</AppText>
+          <AppText variant="title">{isPickup ? t('order.pickupBy') : t('order.deliverTo')}</AppText>
           <View style={styles.row}>
             <Feather name="map-pin" size={16} color={Colors.primary} />
             <View style={styles.flex}>

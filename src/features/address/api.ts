@@ -16,6 +16,8 @@ export interface Address {
   phone: string;
   region?: string;
   city: string;
+  /** Town of the delivery network (picked from GET /towns); older addresses may have none */
+  townId?: string;
   commune?: string;
   neighborhood?: string;
   landmark?: string;
@@ -25,7 +27,8 @@ export interface Address {
   isDefault: boolean;
 }
 
-export type AddressInput = Omit<Address, '_id' | 'isDefault'> & { isDefault?: boolean };
+/** A town from the list, or (while there is none) a typed city: the server needs one of them */
+export type AddressInput = Omit<Address, '_id' | 'isDefault' | 'city'> & { city?: string; isDefault?: boolean };
 
 /** The server allows 10 per user */
 export const MAX_ADDRESSES = 10;

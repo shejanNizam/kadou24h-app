@@ -30,6 +30,8 @@ export interface LatLng {
 export interface StoreAddress {
   text?: string;
   city?: string;
+  /** Town of the delivery network (picked from GET /towns) */
+  townId?: string;
   country?: string;
   location?: LatLng;
 }

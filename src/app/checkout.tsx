@@ -8,7 +8,6 @@ import type { TFunction } from 'i18next';
 
 import { AppText } from '@/components/ui/AppText';
 import { Banner } from '@/components/ui/Banner';
-import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Chip } from '@/components/ui/Chip';
 import { Button } from '@/components/ui/Button';
 import { EmptyState } from '@/components/ui/EmptyState';
@@ -18,7 +17,7 @@ import { StackHeader } from '@/components/ui/StackHeader';
 import { TextField } from '@/components/ui/TextField';
 import { KeyboardScroll } from '@/components/ui/KeyboardScroll';
 import { Colors, MaxContentWidth, MinTouch, Radius, Spacing } from '@/constants/theme';
-import { needsNeighborhood, pickDefaultAddress, useGetAddressesQuery, type Address } from '@/features/address/api';
+import { needsNeighborhood, pickDefaultAddress, useGetAddressesQuery } from '@/features/address/api';
 import { AddressCard } from '@/features/address/components/AddressCard';
 import { SignInPrompt } from '@/features/auth/components/SignInPrompt';
 import { useGetCartQuery } from '@/features/cart/api';
@@ -26,24 +25,16 @@ import {
   isOnlinePayment,
   newIdempotencyKey,
   useGetCheckoutSummaryQuery,
-  useGetStationsQuery,
   useInitiatePaymentMutation,
   usePlaceOrderMutation,
 } from '@/features/orders/api';
 import { PriceSummary } from '@/features/orders/components/PriceSummary';
-import type { CheckoutInput, DeliveryType, PaymentMethod, TransitStation } from '@/features/orders/types';
+import type { CheckoutInput, PaymentMethod, ReceiveChoice } from '@/features/orders/types';
 import { useDebounced } from '@/hooks/useDebounced';
-import { useGetPublicSettingsQuery } from '@/features/profile/api';
-import { getApiErrorMessage } from '@/lib/api/errors';
-import { kmBetween } from '@/lib/geo';
+import { errorCode, getApiErrorMessage } from '@/lib/api/errors';
 import { formatGNF } from '@/lib/format';
 import { useAppSelector } from '@/store/hooks';
 
-const DELIVERY_TYPES: { type: DeliveryType; icon: 'home' | 'truck' | 'map-pin' }[] = [
-  { type: 'local', icon: 'home' },
-  { type: 'intercity', icon: 'truck' },
-  { type: 'station_pickup', icon: 'map-pin' },
-];
 /** Same as the server's PAYMENT_WINDOW_MINUTES (order.checkout.service.ts) — shown as a hint only */
 const PAYMENT_WINDOW_MINUTES = 30;
 
@@ -67,21 +58,8 @@ function Checkout() {
   const { t } = useTranslation();
   const cart = useGetCartQuery();
   const addresses = useGetAddressesQuery();
-  const stations = useGetStationsQuery();
-  const settings = useGetPublicSettingsQuery();
-  const defaultAddress = pickDefaultAddress(addresses.data);
-
-  const [deliveryType, setDeliveryType] = useState<DeliveryType>('local');
-  const [station, setStation] = useState<TransitStation | undefined>();
-  // Another city (client, 2026-11-25): the last moto leaves the arrival station, so the address
-  // must be in that city. The default (often Conakry) is skipped for one there; none → add one.
-  const arrival = deliveryType === 'intercity' ? station : undefined;
-  const maxKm = settings.data?.intercity?.maxAddressKm;
-  const arrivalAt = arrival?.location;
-  const inArrivalCity = (a: Address) => !arrivalAt || !maxKm || !a.location || kmBetween(a.location, arrivalAt) <= maxKm;
-  const address = defaultAddress && inArrivalCity(defaultAddress) ? defaultAddress : addresses.data?.find(inArrivalCity);
-  const noAddressThere = Boolean(arrivalAt && maxKm && !address && defaultAddress);
-  const [stationSheet, setStationSheet] = useState(false);
+  const address = pickDefaultAddress(addresses.data);
+  const [receive, setReceive] = useState<ReceiveChoice>('home');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
   const [feesMethod, setFeesMethod] = useState<Exclude<PaymentMethod, 'cod'>>('orange_money');
   const [notes, setNotes] = useState('');
@@ -91,16 +69,14 @@ function Checkout() {
   const [codeText, setCodeText] = useState('');
   const [couponCode, setCouponCode] = useState<string | undefined>();
 
-  const needsStation = deliveryType !== 'local';
   const input: CheckoutInput = {
     addressId: address?._id,
-    deliveryType,
-    ...(needsStation && station && { destinationStationId: station._id }),
+    receive,
     specialInstructions: instructions || undefined,
     paymentMethod,
     couponCode,
   };
-  const ready = Boolean(address) && (!needsStation || Boolean(station)) && (cart.data?.totalItems ?? 0) > 0;
+  const ready = Boolean(address) && (cart.data?.totalItems ?? 0) > 0;
   const summary = useGetCheckoutSummaryQuery(input, { skip: !ready });
   const noNeighborhood = Boolean(address && needsNeighborhood(address));
   const waiting = cart.data?.waitingOrder;
@@ -148,7 +124,9 @@ function Checkout() {
   // Above a rider's cash limit per store, cash on delivery is not possible (server rule)
   const codBlocked = summary.data?.cod?.allowed === false;
   const codLimit = summary.data?.cod?.limit ?? 0;
-  const route = splits.find((s) => s.stationRoute)?.stationRoute;
+  const homeFee = splits.reduce((sum, s) => sum + (s.deliveryOptions?.home ?? s.deliveryOptions?.pickup ?? s.deliveryFee), 0);
+  const pickupFee = splits.reduce((sum, s) => sum + (s.deliveryOptions?.pickup ?? s.deliveryOptions?.home ?? s.deliveryFee), 0);
+  const townRequired = Boolean(address && summary.isError && errorCode(summary.error) === 'ADDRESS_TOWN_REQUIRED');
 
   return (
     <SafeAreaView style={styles.safe} edges={['top', 'left', 'right', 'bottom']}>
@@ -162,19 +140,9 @@ function Checkout() {
         <Section title={t('checkout.address')} action={address ? t('common.change') : undefined} onAction={() => router.push({ pathname: '/addresses', params: { select: '1' } })}>
           {addresses.isLoading ? (
             <Skeleton height={88} radius={Radius.lg} />
-          ) : noAddressThere && arrival ? (
-            <>
-              <Banner tone="warning" message={t('checkout.addressInArrivalCity', { city: arrival.city })} />
-              <Button title={t('checkout.addAddressIn', { city: arrival.city })} icon="map-pin" variant="outline" onPress={() => router.push('/address-edit')} />
-            </>
           ) : address ? (
             <>
               <AddressCard address={address} />
-              {address !== defaultAddress && arrival && (
-                <AppText variant="caption" color={Colors.textMuted}>
-                  {t('checkout.addressUsedForCity', { city: arrival.city })}
-                </AppText>
-              )}
               {/* The quartier is mandatory (client, 2026-11-24): an older address is completed first */}
               {noNeighborhood && (
                 <>
@@ -186,64 +154,27 @@ function Checkout() {
           ) : (
             <Button title={t('address.add')} icon="map-pin" variant="outline" onPress={() => router.push('/address-edit')} />
           )}
-          {deliveryType === 'station_pickup' && address && (
-            <AppText variant="caption" color={Colors.textMuted}>
-              {t('checkout.pickupContact')}
-            </AppText>
-          )}
         </Section>
 
-        {/* 2. Delivery method */}
-        <Section title={t('checkout.deliveryMethod')}>
-          {DELIVERY_TYPES.map(({ type, icon }) => (
+        {/* 2. Delivery choice (asked once when at least one store offers door or pickup) */}
+        {summary.data?.receiveChoice && (
+          <Section title={t('checkout.deliveryMethod')}>
             <OptionCard
-              key={type}
-              icon={icon}
-              title={t(`checkout.type.${type}`)}
-              description={t(`checkout.typeHint.${type}`)}
-              selected={deliveryType === type}
-              onPress={() => setDeliveryType(type)}
+              icon="home"
+              title={t('checkout.receive.home')}
+              description={splits.length ? t('checkout.receive.homeHintWithFee', { amount: formatGNF(homeFee) }) : t('checkout.receive.homeHint')}
+              selected={receive === 'home'}
+              onPress={() => setReceive('home')}
             />
-          ))}
-          {needsStation && (
-            <Pressable
-              onPress={() => setStationSheet(true)}
-              accessibilityRole="button"
-              style={[styles.stationPicker, !station && styles.stationMissing]}>
-              <Feather name="map-pin" size={18} color={Colors.primary} />
-              <View style={styles.flex}>
-                <AppText variant="caption" color={Colors.textMuted}>
-                  {deliveryType === 'intercity' ? t('checkout.destinationStation') : t('checkout.pickupStation')}
-                </AppText>
-                <AppText variant="bodyMedium">{station ? `${station.name} · ${station.city}` : t('checkout.chooseStation')}</AppText>
-              </View>
-              <Feather name="chevron-down" size={18} color={Colors.textSubtle} />
-            </Pressable>
-          )}
-          {route && (
-            <View style={styles.route}>
-              <AppText variant="smallMedium">
-                {route.fromCity} → {route.toCity}
-                {route.estimatedHours ? ` · ${t('checkout.eta', { count: route.estimatedHours })}` : ''}
-              </AppText>
-              <AppText variant="caption" color={Colors.textMuted}>
-                {deliveryType === 'intercity' ? t('checkout.legsIntercity') : t('checkout.legsPickup')}
-              </AppText>
-              {/* Who gets what (one store: one route) */}
-              {splits.length === 1 && route.legFees ? (
-                <AppText variant="caption" color={Colors.textMuted}>
-                  {route.legFees.lastMile
-                    ? t('checkout.legsShare', {
-                        first: formatGNF(route.legFees.firstMile),
-                        bus: formatGNF(route.legFees.lineHaul),
-                        last: formatGNF(route.legFees.lastMile),
-                      })
-                    : t('checkout.legsSharePickup', { first: formatGNF(route.legFees.firstMile), bus: formatGNF(route.legFees.lineHaul) })}
-                </AppText>
-              ) : null}
-            </View>
-          )}
-        </Section>
+            <OptionCard
+              icon="map-pin"
+              title={t('checkout.receive.pickup')}
+              description={splits.length ? t('checkout.receive.pickupHintWithFee', { amount: formatGNF(pickupFee) }) : t('checkout.receive.pickupHint')}
+              selected={receive === 'pickup'}
+              onPress={() => setReceive('pickup')}
+            />
+          </Section>
+        )}
 
         {/* 3. Instructions */}
         <TextField
@@ -341,26 +272,75 @@ function Checkout() {
         <Section title={t('checkout.summary')}>
           {!ready ? (
             <AppText variant="small" color={Colors.textMuted}>
-              {!address ? t('checkout.needAddress') : t('checkout.needStation')}
+              {t('checkout.needAddress')}
             </AppText>
           ) : summary.isError ? (
-            <Banner tone="danger" message={getApiErrorMessage(summary.error, t)} />
+            <View style={styles.gap}>
+              <Banner tone="danger" message={getApiErrorMessage(summary.error, t)} />
+              {townRequired && address && (
+                <Button
+                  title={t('address.complete')}
+                  icon="edit-2"
+                  variant="outline"
+                  size="sm"
+                  onPress={() => router.push({ pathname: '/address-edit', params: { id: address._id } })}
+                />
+              )}
+            </View>
           ) : !summary.data ? (
             <Skeleton height={140} radius={Radius.md} />
           ) : (
             <View style={[styles.gap, summary.isFetching && styles.dim]}>
-              {splits.map((s) => (
-                <View key={s.vendorId} style={styles.storeLine}>
-                  <Feather name="shopping-bag" size={14} color={Colors.textMuted} />
-                  <AppText variant="small" style={styles.flex} numberOfLines={1}>
-                    {s.storeName} · {t('cart.storeItems', { count: s.items.reduce((n, i) => n + i.qty, 0) })}
-                  </AppText>
-                  <AppText variant="caption" color={Colors.textMuted}>
-                    {s.deliveryDistanceKm !== undefined ? `${s.deliveryDistanceKm.toFixed(1)} km · ` : ''}
-                    {t('checkout.deliveryShort')} {formatGNF(s.deliveryFee)}
-                  </AppText>
-                </View>
-              ))}
+              {splits.map((s) => {
+                const r = s.route;
+                const pickupTown = r?.pickupTown?.name ?? '';
+                const pickupNote =
+                  r?.receive === 'pickup_store'
+                    ? t('checkout.routePickupStore', { town: pickupTown })
+                    : r?.receive === 'pickup_point'
+                      ? r.shortened
+                        ? t('checkout.routeShortened', { town: pickupTown })
+                        : receive === 'home'
+                          ? t('checkout.routePickupNoHome', { town: pickupTown })
+                          : t('checkout.routePickup', { town: pickupTown })
+                      : null;
+                return (
+                  <View key={s.vendorId} style={styles.splitBlock}>
+                    <View style={styles.storeLine}>
+                      <Feather name="shopping-bag" size={14} color={Colors.textMuted} />
+                      <AppText variant="small" style={styles.flex} numberOfLines={1}>
+                        {s.storeName} · {t('cart.storeItems', { count: s.items.reduce((n, i) => n + i.qty, 0) })}
+                      </AppText>
+                      <AppText variant="caption" color={Colors.textMuted}>
+                        {s.deliveryDistanceKm !== undefined ? `${s.deliveryDistanceKm.toFixed(1)} km · ` : ''}
+                        {t('checkout.deliveryShort')} {formatGNF(s.deliveryFee)}
+                      </AppText>
+                    </View>
+                    {r && (!r.local || pickupNote) && (
+                      <View style={styles.route}>
+                        {!r.local && r.towns.length > 0 && (
+                          <AppText variant="smallMedium">
+                            {r.towns.map((x) => x.name).join(' → ')}
+                            {r.estimatedHours ? ` · ${t('checkout.eta', { count: r.estimatedHours })}` : ''}
+                          </AppText>
+                        )}
+                        {!r.local && r.steps.length > 1 && (
+                          <AppText variant="caption" color={Colors.textMuted}>
+                            {r.steps
+                              .map((st) => t(st.kind === 'car' ? 'checkout.stepCar' : 'checkout.stepMoto', { fee: formatGNF(st.fee) }))
+                              .join(' → ')}
+                          </AppText>
+                        )}
+                        {pickupNote && (
+                          <AppText variant="caption" color={Colors.primaryDark}>
+                            {pickupNote}
+                          </AppText>
+                        )}
+                      </View>
+                    )}
+                  </View>
+                );
+              })}
               <PriceSummary
                 pricing={summary.data.pricing}
                 storeCount={splits.length}
@@ -397,23 +377,6 @@ function Checkout() {
           onPress={() => void onPlace()}
         />
       </View>
-
-      <BottomSheet visible={stationSheet} title={t('checkout.chooseStation')} onClose={() => setStationSheet(false)}>
-        {stations.data?.map((s) => (
-          <OptionCard
-            key={s._id}
-            icon="map-pin"
-            title={s.name}
-            description={[s.city, s.region].filter(Boolean).join(' · ')}
-            selected={station?._id === s._id}
-            onPress={() => {
-              setStation(s);
-              setStationSheet(false);
-            }}
-          />
-        ))}
-        {stations.data?.length === 0 && <AppText color={Colors.textMuted}>{t('checkout.noStations')}</AppText>}
-      </BottomSheet>
     </SafeAreaView>
   );
 }
@@ -472,17 +435,8 @@ const styles = StyleSheet.create({
   section: { gap: Spacing.md },
   sectionHead: { flexDirection: 'row', alignItems: 'center' },
   action: { minHeight: MinTouch, justifyContent: 'center' },
-  stationPicker: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Spacing.md,
-    padding: Spacing.lg,
-    borderRadius: Radius.lg,
-    borderWidth: 1,
-    borderColor: Colors.primaryBorder,
-  },
-  stationMissing: { borderColor: Colors.warning, backgroundColor: Colors.warningSoft },
-  route: { padding: Spacing.md, borderRadius: Radius.md, backgroundColor: Colors.surface, gap: 2 },
+  route: { padding: Spacing.md, borderRadius: Radius.md, backgroundColor: Colors.surface, gap: 4 },
+  splitBlock: { gap: Spacing.xs },
   promoOn: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, backgroundColor: Colors.successSoft },
   multiline: { minHeight: 64, textAlignVertical: 'top' },
   storeLine: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },

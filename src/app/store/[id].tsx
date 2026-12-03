@@ -15,6 +15,7 @@ import { useGetVendorQuery } from '@/features/catalog/api';
 import { ProductResults } from '@/features/catalog/components/ProductResults';
 import { useOpenChat } from '@/features/chat/useOpenChat';
 import { SpontaneousApply } from '@/features/jobs/components/SpontaneousApply';
+import { DeliveryQuoteBanner } from '@/features/orders/components/DeliveryQuoteBanner';
 import { useAppSelector } from '@/store/hooks';
 import { img } from '@/lib/image';
 
@@ -63,6 +64,7 @@ export default function StoreScreen() {
         </View>
       ) : null}
       {/* Not on my own store */}
+      {store && <DeliveryQuoteBanner vendorId={store._id} />}
       {store && store.userId !== me?._id && <SpontaneousApply vendorId={store._id} storeName={store.storeName} />}
       <AppText variant="h3" style={styles.productsTitle}>
         {t('catalog.storeProducts', { count: store?.stats.totalProducts ?? 0 })}

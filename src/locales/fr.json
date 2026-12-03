@@ -704,7 +704,12 @@
     "removePhoto": "Retirer la photo",
     "receiver": "Qui reçoit le colis ?",
     "fullName": "Nom complet",
-    "phone": "Téléphone"
+    "phone": "Téléphone",
+    "pickTown": "Choisir la ville",
+    "searchTown": "Rechercher une ville",
+    "noTownFound": "Aucune ville trouvée. Si la vôtre manque, choisissez la plus proche.",
+    "townRegion": "Région de {{region}}",
+    "completeTown": "Cette adresse n'a pas encore de ville. Complétez-la pour calculer la livraison."
   },
   "checkout": {
     "title": "Commande",
@@ -714,8 +719,30 @@
     "type": {
       "local": "Livraison à domicile",
       "intercity": "Livraison dans une autre ville",
-      "station_pickup": "Retrait en gare routière"
+      "station_pickup": "Retrait en gare routière",
+      "town_route": "Livraison selon la ville"
     },
+    "receive": {
+      "home": "À domicile",
+      "homeHint": "Livré à votre porte quand c’est possible dans votre ville.",
+      "homeHintWithFee": "À votre porte · {{amount}}",
+      "pickup": "Je récupère",
+      "pickupHint": "Retrait en ville — le chauffeur vous écrit dans le chat.",
+      "pickupHintWithFee": "Retrait en ville · {{amount}}"
+    },
+    "routeHome": "À domicile",
+    "routePickup": "Retrait à {{town}} — le chauffeur vous écrira dans le chat.",
+    "routeShortened": "Trajet limité à 3 étapes : retrait à {{town}} (le chauffeur vous écrira).",
+    "routePickupNoHome": "Retrait à {{town}} (livraison à domicile indisponible ici).",
+    "routePickupStore": "Retrait à la boutique à {{town}} (gratuit).",
+    "stepMoto": "Moto {{fee}}",
+    "stepCar": "Véhicule {{fee}}",
+    "quoteTitle": "Livraison vers {{town}} : {{price}}",
+    "quoteApprox": "Livraison à {{town}} : env. {{price}}",
+    "quoteFrom": "Livraison vers {{town}} : dès {{price}}",
+    "quotePickupOnly": "Retrait à {{town}} · le chauffeur vous écrit",
+    "quoteOptions": "{{pickup}} retrait · {{home}} à domicile",
+    "quoteStorePickup": "Retrait en boutique à {{town}} : gratuit",
     "typeHint": {
       "local": "Un livreur moto vous apporte la commande.",
       "intercity": "Moto → véhicule → moto jusqu’à votre porte.",
@@ -862,6 +889,8 @@
       "line_haul": "Véhicule",
       "last_mile": "Moto"
     },
+    "legMotoIn": "Moto · {{town}}",
+    "pickupTownHint": "Retrait à {{town}} — le chauffeur vous écrira dans le chat où vous retrouver.",
     "storeTotal": "Boutique (livraison incluse)",
     "payRider": "À payer au livreur : {{amount}}",
     "track": "Suivre",

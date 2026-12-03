@@ -13,7 +13,7 @@ import { useOpenChat } from '@/features/chat/useOpenChat';
 import { formatGNF } from '@/lib/format';
 
 import { SUB_ORDER_STEPS, SUB_ORDER_TONE, TRACKABLE_LEG } from '../status';
-import type { DeliveryLegSummary, DeliveryType, OrderRider, SubOrder } from '../types';
+import type { DeliveryLegSummary, DeliveryType, OrderRider, SubOrder, SubOrderRouteStep } from '../types';
 import { img } from '@/lib/image';
 
 /** One store's part of the order: progress, items, rider, PIN, actions. */
@@ -38,6 +38,8 @@ export function SubOrderCard({
   const activeLeg = legs.find((l) => TRACKABLE_LEG.includes(l.status));
   const cancelled = subOrder.status === 'cancelled';
   const delivered = subOrder.status === 'delivered';
+  const isPickup = deliveryType === 'station_pickup' || (subOrder.route && subOrder.route.receive !== 'home');
+  const route = subOrder.route;
   const lastModification = subOrder.modifications.at(-1);
 
   return (
@@ -87,15 +89,28 @@ export function SubOrderCard({
       {subOrder.deliveryPin && !cancelled && !delivered && (
         <View style={styles.pin} accessibilityLabel={t('order.pinA11y', { pin: subOrder.deliveryPin.split('').join(' ') })}>
           <AppText variant="smallMedium" color={Colors.primaryDark}>
-            {deliveryType === 'station_pickup' ? t('order.pinTitlePickup') : t('order.pinTitle')}
+            {isPickup ? t('order.pinTitlePickup') : t('order.pinTitle')}
           </AppText>
           <AppText style={styles.pinDigits} color={Colors.primaryDark}>
             {subOrder.deliveryPin}
           </AppText>
           <AppText variant="caption" color={Colors.textMuted} align="center">
-            {t('order.pinHint')}
+            {route?.pickupTown?.name ? t('order.pickupTownHint', { town: route.pickupTown.name }) : t('order.pinHint')}
           </AppText>
         </View>
+      )}
+
+      {route && !route.local && route.towns.length > 1 && (
+        <Banner
+          tone="info"
+          message={[
+            route.towns.map((x) => x.name).join(' → '),
+            route.estimatedHours ? t('checkout.eta', { count: route.estimatedHours }) : null,
+            route.pickupTown?.name && !subOrder.deliveryPin ? t('order.pickupTownHint', { town: route.pickupTown.name }) : null,
+          ]
+            .filter(Boolean)
+            .join(' · ')}
+        />
       )}
 
       {lastModification && (
@@ -110,7 +125,7 @@ export function SubOrderCard({
 
       {subOrder.currentRiderId && !cancelled && !delivered && <RiderRow rider={subOrder.currentRiderId} />}
 
-      {legs.length > 1 && <LegTimeline legs={legs} />}
+      {legs.length > 1 && <LegTimeline legs={legs} routeSteps={route?.steps} />}
 
       <View style={styles.items}>
         {subOrder.items.map((item) => (
@@ -226,14 +241,20 @@ function RiderRow({ rider }: { rider: OrderRider }) {
   );
 }
 
-/** Intercity / station pickup: moto → bus → moto, one line per leg. */
-function LegTimeline({ legs }: { legs: DeliveryLegSummary[] }) {
+/** Intercity / town route: moto → car → moto, one line per leg (town names only, never stations). */
+function LegTimeline({ legs, routeSteps }: { legs: DeliveryLegSummary[]; routeSteps?: SubOrderRouteStep[] }) {
   const { t } = useTranslation();
   return (
     <View style={styles.legs}>
       {legs.map((leg, i) => {
         const done = leg.status === 'delivered';
         const live = TRACKABLE_LEG.includes(leg.status);
+        const step = routeSteps?.[i];
+        const title = step
+          ? step.kind === 'car'
+            ? `${t('order.leg.line_haul')} · ${step.fromName} → ${step.toName}`
+            : t('order.legMotoIn', { town: step.fromName })
+          : `${t(`order.leg.${leg.legType}`)} · ${leg.fromName} → ${leg.toName}`;
         return (
           <View key={leg._id} style={styles.leg}>
             <View style={styles.legRail}>
@@ -243,9 +264,7 @@ function LegTimeline({ legs }: { legs: DeliveryLegSummary[] }) {
               {i < legs.length - 1 && <View style={styles.legLine} />}
             </View>
             <View style={[styles.flex, styles.legText]}>
-              <AppText variant="smallMedium">
-                {t(`order.leg.${leg.legType}`)} · {leg.fromName} → {leg.toName}
-              </AppText>
+              <AppText variant="smallMedium">{title}</AppText>
               <AppText variant="caption" color={live ? Colors.primary : Colors.textMuted}>
                 {t(`status.delivery.${leg.status}`)}
               </AppText>

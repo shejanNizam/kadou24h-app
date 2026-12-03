@@ -81,6 +81,9 @@ POST   /addresses  [...APP_ROLES]
 PATCH  /addresses/:addressId  [...APP_ROLES]
 PATCH  /addresses/:addressId/default  [...APP_ROLES]
 DELETE /addresses/:addressId  [...APP_ROLES]
+GET    /towns  [public]  → town picker of addresses and stores (2026-12-03)
+GET    /towns/nearest?lat=&lng=  [public]  → suggests the town of a pin
+GET    /delivery-quote?vendorId=&townId=&lat=&lng=  [public]  → route + price to another town (product page / checkout, step 3; not used by the app yet)
 GET    /categories  [public]
 GET    /categories/tree  [public]
 GET    /categories/:id  [public]

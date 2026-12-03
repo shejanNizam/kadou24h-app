@@ -20,6 +20,7 @@ import { useGetProductQuery, useGetProductReviewsQuery, useToggleFavoriteMutatio
 import { ImageGallery } from '@/features/catalog/components/ImageGallery';
 import { productBadge } from '@/features/catalog/components/ProductCard';
 import { ReviewList } from '@/features/catalog/components/ReviewList';
+import { DeliveryQuoteBanner } from '@/features/orders/components/DeliveryQuoteBanner';
 import { useLocalized } from '@/hooks/useLocalized';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { useAppSelector } from '@/store/hooks';
@@ -130,6 +131,8 @@ export default function ProductScreen() {
               <Feather name="chevron-right" size={20} color={Colors.textSubtle} />
             </Pressable>
           )}
+
+          {store && <DeliveryQuoteBanner vendorId={store._id} />}
 
           {product.description ? (
             <Section title={t('catalog.description')}>

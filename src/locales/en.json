@@ -704,7 +704,12 @@
     "removePhoto": "Remove the photo",
     "receiver": "Who receives the parcel?",
     "fullName": "Full name",
-    "phone": "Phone"
+    "phone": "Phone",
+    "pickTown": "Choose the town",
+    "searchTown": "Search a town",
+    "noTownFound": "No town found. If yours is missing, choose the nearest one.",
+    "townRegion": "{{region}} region",
+    "completeTown": "This address doesn't have a town yet. Complete it so we can calculate delivery."
   },
   "checkout": {
     "title": "Checkout",
@@ -714,8 +719,30 @@
     "type": {
       "local": "Home delivery",
       "intercity": "Delivery to another city",
-      "station_pickup": "Pickup at a bus station"
+      "station_pickup": "Pickup at a bus station",
+      "town_route": "Delivery by town"
     },
+    "receive": {
+      "home": "Home delivery",
+      "homeHint": "Delivered to your door when motos are available.",
+      "homeHintWithFee": "To your door · {{amount}}",
+      "pickup": "I'll pick it up",
+      "pickupHint": "Collect in town — the driver writes to you in the chat.",
+      "pickupHintWithFee": "Collect in town · {{amount}}"
+    },
+    "routeHome": "To your door",
+    "routePickup": "Pickup in {{town}} — the driver will write to you in the chat.",
+    "routeShortened": "Route limited to 3 steps: pickup in {{town}} (the driver will write to you).",
+    "routePickupNoHome": "Pickup in {{town}} (home delivery unavailable for this address).",
+    "routePickupStore": "Collect at the store in {{town}} (free).",
+    "stepMoto": "Moto {{fee}}",
+    "stepCar": "Car {{fee}}",
+    "quoteTitle": "Delivery to {{town}}: {{price}}",
+    "quoteApprox": "Delivery in {{town}}: around {{price}}",
+    "quoteFrom": "Delivery to {{town}}: from {{price}}",
+    "quotePickupOnly": "Pickup in {{town}} · the driver writes in chat",
+    "quoteOptions": "{{pickup}} pickup · {{home}} home",
+    "quoteStorePickup": "Store pickup in {{town}}: free",
     "typeHint": {
       "local": "A moto rider brings your order.",
       "intercity": "Moto → car → moto, right to your door.",
@@ -862,6 +889,8 @@
       "line_haul": "Car",
       "last_mile": "Moto"
     },
+    "legMotoIn": "Moto · {{town}}",
+    "pickupTownHint": "Collect in {{town}} — the driver will write to you in the chat where to meet.",
     "storeTotal": "Store (delivery included)",
     "payRider": "To pay the rider: {{amount}}",
     "track": "Track",

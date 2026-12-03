@@ -4,7 +4,10 @@
  */
 import type { FileRef } from '@/types/api';
 
-export type DeliveryType = 'local' | 'intercity' | 'station_pickup';
+export type DeliveryType = 'local' | 'intercity' | 'station_pickup' | 'town_route';
+/** What the customer chooses once at checkout (v2): to the door when possible, or collected */
+export type ReceiveChoice = 'home' | 'pickup';
+export type RouteReceive = 'home' | 'pickup_point' | 'pickup_store';
 export type PaymentMethod = 'cod' | 'orange_money' | 'mobile_money' | 'card';
 export type OrderPaymentStatus = 'unpaid' | 'paid' | 'partially_refunded' | 'refunded';
 export type OrderStatus = 'active' | 'completed' | 'cancelled' | 'partially_cancelled';
@@ -41,12 +44,35 @@ export interface AddressSnapshot {
   fullName: string;
   phone: string;
   city: string;
+  townId?: string;
   commune?: string;
   neighborhood?: string;
   landmark?: string;
   directions?: string;
   location: GeoPoint;
   placePhoto?: FileRef;
+}
+
+export interface SubOrderRouteStep {
+  kind: 'moto' | 'car';
+  fromTownId: string;
+  toTownId: string;
+  fromName: string;
+  toName: string;
+  fee: number;
+  hours?: number;
+}
+
+/** v2 (town_route orders): towns, steps and where the customer collects */
+export interface SubOrderRoute {
+  local: boolean;
+  receive: RouteReceive;
+  towns: { townId: string; name: string }[];
+  steps: SubOrderRouteStep[];
+  total: number;
+  estimatedHours?: number;
+  pickupTown?: { townId: string; name: string };
+  shortened: boolean;
 }
 
 export interface SubOrderItem {
@@ -129,6 +155,8 @@ export interface SubOrder {
   deliveryFee: number;
   total: number;
   status: SubOrderStatus;
+  /** v2: route snapshot kept at checkout (towns and steps, never stations) */
+  route?: SubOrderRoute;
   estimatedDeliveryAt?: string;
   /** code says why Kadou24h cancelled it by itself (by = system): the reason text is English */
   cancellation?: { by: 'customer' | 'vendor' | 'admin' | 'system'; code?: 'payment_expired' | 'not_accepted' | 'replaced'; reason: string; at: string };
@@ -152,6 +180,7 @@ export interface Order {
   addressSnapshot: AddressSnapshot;
   deliveryType: DeliveryType;
   destinationStationId?: string;
+  receive?: ReceiveChoice;
   specialInstructions?: string;
   paymentMethod: PaymentMethod;
   paymentStatus: OrderPaymentStatus;
@@ -216,8 +245,10 @@ export interface OrderDetails {
 // ── Checkout ─────────────────────────────────────────────────────────
 export interface CheckoutInput {
   addressId?: string;
-  deliveryType: DeliveryType;
+  /** Older app versions only; omitted in v2 so the server decides per store from the towns */
+  deliveryType?: DeliveryType;
   destinationStationId?: string;
+  receive?: ReceiveChoice;
   specialInstructions?: string;
   paymentMethod: PaymentMethod;
   /** Promo code typed at checkout */
@@ -242,6 +273,10 @@ export interface CheckoutSplit {
   deliveryFee: number;
   deliveryDistanceKm?: number;
   stationRoute?: StationRoute;
+  /** v2: towns, steps and pickup info */
+  route?: SubOrderRoute;
+  /** v2: this store's fee per choice (absent = not available) */
+  deliveryOptions?: { home?: number; pickup?: number };
   /** This store's part of the promo discount */
   discountShare?: number;
   total: number;
@@ -250,6 +285,10 @@ export interface CheckoutSplit {
 export interface CheckoutSummary {
   addressSnapshot: AddressSnapshot;
   deliveryType: DeliveryType;
+  receive?: ReceiveChoice;
+  /** True when at least one store can deliver either to the door or for pickup */
+  receiveChoice?: boolean;
+  customerTown?: { _id: string; name: string };
   paymentMethod: PaymentMethod;
   /** Cash on delivery only up to `limit` GNF per store (a rider's cash limit); above it, pay online */
   cod: { allowed: boolean; limit: number };
@@ -280,6 +319,24 @@ export interface CheckoutSummary {
     message?: string;
   };
   vendorSplits: CheckoutSplit[];
+}
+
+export interface DeliveryQuoteOption {
+  receive: RouteReceive;
+  towns: string[];
+  steps: { kind: 'moto' | 'car'; from: string; to: string; fee: number }[];
+  total: number;
+  estimatedHours?: number;
+  distanceKm?: number;
+  approximate?: boolean;
+  pickupTown?: string;
+  shortened: boolean;
+}
+
+export interface DeliveryQuote {
+  from: { _id: string; name: string };
+  to: { _id: string; name: string; homeDelivery: boolean };
+  options: DeliveryQuoteOption[];
 }
 
 export interface TransitStation {

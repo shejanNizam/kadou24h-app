@@ -17,6 +17,7 @@ import { TextField } from '@/components/ui/TextField';
 import { useToast } from '@/components/ui/Toast';
 import { KeyboardScroll } from '@/components/ui/KeyboardScroll';
 import { Colors, MaxContentWidth, MinTouch, Radius, Spacing } from '@/constants/theme';
+import { TownField } from '@/features/address/components/TownField';
 import { useGetMyStoreQuery, useUpdateStoreMutation } from '@/features/vendor/api';
 import type { MyStore } from '@/features/vendor/types';
 import { getApiErrorMessage } from '@/lib/api/errors';
@@ -55,6 +56,7 @@ function StoreForm({ store }: { store: MyStore }) {
   const [phone, setPhone] = useState((store.businessPhone ?? '').replace(/^\+224/, ''));
   const [email, setEmail] = useState(store.businessEmail ?? '');
   const [city, setCity] = useState(store.address?.city ?? '');
+  const [townId, setTownId] = useState(store.address?.townId ?? '');
   const [text, setText] = useState(store.address?.text ?? '');
   const [pin, setPin] = useState<LatLng>(store.address?.location ?? CONAKRY);
   const [moved, setMoved] = useState(false);
@@ -78,7 +80,7 @@ function StoreForm({ store }: { store: MyStore }) {
     if (storeName.trim().length < 2) next.storeName = t('kyc.storeNameRequired');
     if (!isValidPhone(toE164(phone))) next.phone = t('validation.phone');
     if (email.trim() && !isEmail(email)) next.email = t('validation.email');
-    if (city.trim().length < 2) next.city = t('address.cityRequired');
+    if (!townId && city.trim().length < 2) next.city = t('address.cityRequired');
     setErrors(next);
     if (Object.keys(next).length) return;
 
@@ -90,7 +92,8 @@ function StoreForm({ store }: { store: MyStore }) {
         businessPhone: toE164(phone),
         ...(email.trim() && { businessEmail: email.trim() }),
         ...(logo && { logo }),
-        address: { city: city.trim(), text: text.trim(), ...(moved && { location: pin }) },
+        // With a town the server writes its name; the typed city only while there is no list
+        address: { ...(townId ? { townId } : { city: city.trim() }), text: text.trim(), ...(moved && { location: pin }) },
       }).unwrap();
       toast.show(t('account.saved'), 'success');
       router.back();
@@ -137,7 +140,16 @@ function StoreForm({ store }: { store: MyStore }) {
             {locating ? <ActivityIndicator color={Colors.primary} /> : <Feather name="crosshair" size={18} color={Colors.primary} />}
           </Pressable>
         </View>
-        <TextField label={t('address.city')} value={city} onChangeText={setCity} error={errors.city} maxLength={60} />
+        <TownField
+          townId={townId}
+          onSelect={(town) => {
+            setTownId(town._id);
+            setCity(town.name);
+          }}
+          city={city}
+          onCityChange={setCity}
+          error={errors.city}
+        />
         <TextField label={t('kyc.addressText')} optional value={text} onChangeText={setText} maxLength={200} />
         <Banner tone="info" message={t('store.reviewFields')} />
       </KeyboardScroll>

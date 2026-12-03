@@ -8,6 +8,7 @@ import type { Paginated } from '@/types/api';
 import type {
   CheckoutInput,
   CheckoutSummary,
+  DeliveryQuote,
   Dispute,
   DisputeType,
   Order,
@@ -41,6 +42,15 @@ export const ordersApi = api.injectEndpoints({
       query: () => '/transit-stations',
       transformResponse: unwrap<TransitStation[]>,
       keepUnusedDataFor: 3600,
+    }),
+    /** Product / store page delivery estimate toward the customer's town (v2) */
+    getDeliveryQuote: build.query<DeliveryQuote, { vendorId: string; townId: string; lat?: number; lng?: number }>({
+      query: ({ vendorId, townId, lat, lng }) => ({
+        url: '/delivery-quote',
+        params: { vendorId, townId, ...(lat !== undefined && lng !== undefined && { lat, lng }) },
+      }),
+      transformResponse: unwrap<DeliveryQuote>,
+      providesTags: ['Town'],
     }),
     /** A POST, but read-only: a query so it re-runs whenever the choices change */
     getCheckoutSummary: build.query<CheckoutSummary, CheckoutInput>({
@@ -133,6 +143,7 @@ export const ordersApi = api.injectEndpoints({
 
 export const {
   useGetStationsQuery,
+  useGetDeliveryQuoteQuery,
   useGetCheckoutSummaryQuery,
   usePlaceOrderMutation,
   useInitiatePaymentMutation,

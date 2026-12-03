@@ -25,6 +25,8 @@ import { KeyboardScroll } from '@/components/ui/KeyboardScroll';
 import { Colors, MaxContentWidth, MinTouch, Radius, Spacing } from '@/constants/theme';
 import { useSwitchModeMutation } from '@/features/auth/api';
 import { homeFor } from '@/features/auth/session';
+import { TownField } from '@/features/address/components/TownField';
+import { useSuggestTown } from '@/features/address/towns';
 import { useGetCategoriesQuery } from '@/features/catalog/api';
 import { APPLICATION_TONE } from '@/features/vendor/status';
 import { useGetMyStoreQuery, useSaveApplicationMutation, useSubmitApplicationMutation } from '@/features/vendor/api';
@@ -154,6 +156,8 @@ function ApplicationForm({ store }: { store?: MyStore }) {
   const [focus, setFocus] = useState<(LatLng & { zoom?: number }) | undefined>();
   const [locating, setLocating] = useState(false);
   const [city, setCity] = useState(store?.address?.city ?? '');
+  const [townId, setTownId] = useState(store?.address?.townId ?? '');
+  const suggestTown = useSuggestTown();
   const [addressText, setAddressText] = useState(store?.address?.text ?? '');
   // Step 3 — documents (optional)
   const [docs, setDocs] = useState<Partial<Record<VendorDocumentType, FileRef>>>(
@@ -198,10 +202,11 @@ function ApplicationForm({ store }: { store?: MyStore }) {
         ...(logo && { logo }),
       };
     } else if (step === 'location') {
-      if (city.trim().length < 2) next.city = t('address.cityRequired');
+      if (!townId && city.trim().length < 2) next.city = t('address.cityRequired');
       body = {
         address: {
-          city: city.trim(),
+          // With a town the server writes its name; the typed city only while there is no list
+          ...(townId ? { townId } : { city: city.trim() }),
           text: addressText.trim(),
           country: 'GN',
           location: pin,
@@ -227,8 +232,12 @@ function ApplicationForm({ store }: { store?: MyStore }) {
     }
   };
 
-  /** Fill the city from the pin when the user hasn't typed one */
+  /** Fill the town / city from the pin when the user hasn't chosen one */
   const confirmPin = async () => {
+    if (!townId) {
+      const town = await suggestTown(pin);
+      if (town) setTownId(town._id);
+    }
     if (!city.trim()) {
       const guess = await reverseGeocode(pin);
       if (guess.city) setCity(guess.city);
@@ -336,7 +345,16 @@ function ApplicationForm({ store }: { store?: MyStore }) {
               </Pressable>
             </View>
             <Button title={t('kyc.fillFromPin')} variant="ghost" size="sm" icon="map-pin" onPress={() => void confirmPin()} />
-            <TextField label={t('address.city')} value={city} onChangeText={setCity} error={errors.city} maxLength={60} />
+            <TownField
+              townId={townId}
+              onSelect={(town) => {
+                setTownId(town._id);
+                setCity(town.name);
+              }}
+              city={city}
+              onCityChange={setCity}
+              error={errors.city}
+            />
             <TextField
               label={t('kyc.addressText')}
               hint={t('kyc.addressTextHint')}

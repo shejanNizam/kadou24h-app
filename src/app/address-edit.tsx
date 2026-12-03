@@ -22,6 +22,8 @@ import { TextField } from '@/components/ui/TextField';
 import { useToast } from '@/components/ui/Toast';
 import { KeyboardScroll } from '@/components/ui/KeyboardScroll';
 import { Colors, MaxContentWidth, MinTouch, Radius, Spacing } from '@/constants/theme';
+import { TownField } from '@/features/address/components/TownField';
+import { useSuggestTown } from '@/features/address/towns';
 import {
   useCreateAddressMutation,
   useGetAddressesQuery,
@@ -47,14 +49,16 @@ const schema = (t: TFunction) =>
     fullName: z.string().trim().min(2, t('validation.nameShort')).max(50),
     phone: z.string().refine((v) => isValidPhone(toE164(v)), { message: t('validation.phone') }),
     region: z.string().trim().max(60),
-    city: z.string().trim().min(2, t('address.cityRequired')).max(60),
+    // The town from the list (client, 2026-12-03); the typed city only while there is no list
+    townId: z.string(),
+    city: z.string().trim().max(60),
     commune: z.string().trim().max(60),
     // Mandatory (client, 2026-11-24): riders and workers find the customer by their quartier
     neighborhood: z.string().trim().min(2, t('address.neighborhoodRequired')).max(80),
     landmark: z.string().trim().max(200),
     directions: z.string().trim().max(500),
     isDefault: z.boolean(),
-  });
+  }).refine((v) => v.townId || v.city.length >= 2, { message: t('address.cityRequired'), path: ['city'] });
 type Form = z.infer<ReturnType<typeof schema>>;
 
 /**
@@ -101,8 +105,9 @@ function AddressEditor({ existing, isFirst }: { existing?: Address; isFirst: boo
   const [formError, setFormError] = useState<string | null>(null);
   const [create, createState] = useCreateAddressMutation();
   const [update, updateState] = useUpdateAddressMutation();
+  const suggestTown = useSuggestTown();
 
-  const { control, handleSubmit, setValue, getValues, setError } = useForm<Form>({
+  const { control, handleSubmit, setValue, getValues, setError, clearErrors } = useForm<Form>({
     resolver: zodResolver(schema(t)),
     defaultValues: {
       label: existing?.label ?? 'home',
@@ -110,6 +115,7 @@ function AddressEditor({ existing, isFirst }: { existing?: Address; isFirst: boo
       fullName: existing?.fullName ?? user?.name ?? '',
       phone: (existing?.phone ?? user?.phone ?? '').replace(/^\+224/, ''),
       region: existing?.region ?? '',
+      townId: existing?.townId ?? '',
       city: existing?.city ?? '',
       commune: existing?.commune ?? '',
       neighborhood: existing?.neighborhood ?? '',
@@ -131,8 +137,9 @@ function AddressEditor({ existing, isFirst }: { existing?: Address; isFirst: boo
 
   const confirmPin = async () => {
     setGeocoding(true);
-    const guess = await reverseGeocode(pin);
+    const [guess, town] = await Promise.all([reverseGeocode(pin), getValues('townId') ? null : suggestTown(pin)]);
     setGeocoding(false);
+    if (town) setValue('townId', town._id, { shouldValidate: true });
     // Only fill what the user hasn't typed
     (['region', 'city', 'commune', 'neighborhood'] as const).forEach((key) => {
       if (guess[key] && !getValues(key)) setValue(key, guess[key]);
@@ -160,7 +167,10 @@ function AddressEditor({ existing, isFirst }: { existing?: Address; isFirst: boo
       ...values,
       customLabel: values.label === 'other' ? values.customLabel || undefined : undefined,
       phone: toE164(values.phone),
-      region: values.region || undefined,
+      // With a town the server writes its name and region; without (no list yet), the typed city
+      townId: values.townId || undefined,
+      city: values.townId ? undefined : values.city,
+      region: values.townId ? undefined : values.region || undefined,
       commune: values.commune || undefined,
       neighborhood: values.neighborhood,
       landmark: values.landmark || undefined,
@@ -260,7 +270,28 @@ function AddressEditor({ existing, isFirst }: { existing?: Address; isFirst: boo
           />
         )}
 
-        <Field control={control} name="city" label={t('address.city')} />
+        <Controller
+          control={control}
+          name="townId"
+          render={({ field }) => (
+            <Controller
+              control={control}
+              name="city"
+              render={({ field: cityField, fieldState }) => (
+                <TownField
+                  townId={field.value}
+                  onSelect={(town) => {
+                    field.onChange(town._id);
+                    clearErrors('city');
+                  }}
+                  city={cityField.value}
+                  onCityChange={cityField.onChange}
+                  error={fieldState.error?.message}
+                />
+              )}
+            />
+          )}
+        />
         <Field control={control} name="commune" label={t('address.commune')} optional />
         <Field control={control} name="neighborhood" label={t('address.neighborhood')} />
         <Field control={control} name="landmark" label={t('address.landmark')} hint={t('address.landmarkHint')} optional multiline />
@@ -353,7 +384,7 @@ function Field({
   multiline,
 }: {
   control: ReturnType<typeof useForm<Form>>['control'];
-  name: 'city' | 'commune' | 'neighborhood' | 'landmark' | 'directions' | 'fullName';
+  name: 'commune' | 'neighborhood' | 'landmark' | 'directions' | 'fullName';
   label: string;
   hint?: string;
   optional?: boolean;

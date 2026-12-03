@@ -173,7 +173,9 @@ function StoreGroup({ group }: { group: CartStoreGroup }) {
             {group.storeName}
           </AppText>
           <AppText variant="caption" color={group.isOpen ? Colors.textMuted : Colors.danger}>
-            {group.isOpen ? t('cart.storeItems', { count: group.itemCount }) : t('catalog.storeClosed')}
+            {group.isOpen
+              ? [group.city, t('cart.storeItems', { count: group.itemCount })].filter(Boolean).join(' · ')
+              : [group.city, t('catalog.storeClosed')].filter(Boolean).join(' · ')}
           </AppText>
         </View>
         <Feather name="chevron-right" size={18} color={Colors.textSubtle} />
