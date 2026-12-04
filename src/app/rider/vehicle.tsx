@@ -51,7 +51,7 @@ function VehicleForm({ rider }: { rider: MyRider }) {
   const [cityArea, setCityArea] = useState(rider.cityArea ?? '');
   const bus = rider.partnerType === 'transit';
   const needs = safetyIdsNeeded(rider.partnerType, rider.vehicle?.type);
-  const [routes, setRoutes] = useState<RouteDraft[]>(() => routesFrom(rider.transitRoutes));
+  const [routes, setRoutes] = useState<RouteDraft[]>(() => routesFrom(rider.carRoutes));
   const [routesError, setRoutesError] = useState<string | undefined>();
   const [error, setError] = useState<string | null>(null);
   const [update, { isLoading }] = useUpdateMyRiderMutation();
@@ -70,7 +70,7 @@ function VehicleForm({ rider }: { rider: MyRider }) {
         vehicle: { brand: brand.trim(), color: color.trim(), plateNumber: plate.trim().toUpperCase() },
         vestNumber: vest.trim(),
         cityArea: cityArea.trim(),
-        ...(payload && { transitRoutes: payload.routes }),
+        ...(payload && { carRoutes: payload.routes }),
       }).unwrap();
       toast.show(t('common.saved'), 'success');
     } catch (e) {

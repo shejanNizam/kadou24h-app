@@ -60,6 +60,7 @@ export function OfferCard({ offer }: { offer: DeliveryOffer }) {
           {offer.fromMyStore && <Tag icon="star" label={t('rider.offer.myStore')} />}
           {offer.servesRoute && <Tag icon="repeat" label={t('rider.offer.myRoute')} />}
           {offer.legType !== 'local' && <Tag icon="truck" label={t(`rider.leg.${offer.legType}`)} />}
+          {offer.fromTown && offer.toTown && offer.fromTown !== offer.toTown && <Tag icon="map" label={`${offer.fromTown} → ${offer.toTown}`} />}
         </View>
       )}
 
@@ -120,7 +121,7 @@ export function OfferCard({ offer }: { offer: DeliveryOffer }) {
   );
 }
 
-function Tag({ icon, label }: { icon: 'star' | 'repeat' | 'truck'; label: string }) {
+function Tag({ icon, label }: { icon: 'star' | 'repeat' | 'truck' | 'map'; label: string }) {
   return (
     <View style={styles.tag}>
       <Feather name={icon} size={12} color={Colors.primary} />

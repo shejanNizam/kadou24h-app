@@ -100,7 +100,7 @@ export default function OrderScreen() {
   const isPickup = order.deliveryType === 'station_pickup' || (order.deliveryType === 'town_route' && subOrders.length > 0 && subOrders.every((s) => s.route && s.route.receive !== 'home'));
   const deliveryLabel =
     order.deliveryType === 'town_route'
-      ? t(order.receive === 'pickup' || isPickup ? 'checkout.receive.pickup' : 'checkout.receive.home')
+      ? t(isPickup ? 'checkout.receive.pickup' : 'checkout.receive.home')
       : t(`checkout.type.${order.deliveryType}`);
   const myDisputes = (disputes.data?.data ?? []).filter((d) => (typeof d.orderId === 'string' ? d.orderId : d.orderId._id) === order._id);
   const placedAt = new Date(order.placedAt ?? order.createdAt).toLocaleString(i18n.language, {

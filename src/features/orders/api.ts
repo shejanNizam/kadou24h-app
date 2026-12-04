@@ -20,7 +20,6 @@ import type {
   PaymentPurpose,
   SubOrder,
   TrackedDelivery,
-  TransitStation,
 } from './types';
 
 /** Orders tab filters → server statuses (several = comma-separated) */
@@ -38,11 +37,6 @@ const nextPage = <T>(last: Paginated<T>) =>
 export const ordersApi = api.injectEndpoints({
   endpoints: (build) => ({
     // ── Checkout ───────────────────────────────────────────────────
-    getStations: build.query<TransitStation[], void>({
-      query: () => '/transit-stations',
-      transformResponse: unwrap<TransitStation[]>,
-      keepUnusedDataFor: 3600,
-    }),
     /** Product / store page delivery estimate toward the customer's town (v2) */
     getDeliveryQuote: build.query<DeliveryQuote, { vendorId: string; townId: string; lat?: number; lng?: number }>({
       query: ({ vendorId, townId, lat, lng }) => ({
@@ -142,7 +136,6 @@ export const ordersApi = api.injectEndpoints({
 });
 
 export const {
-  useGetStationsQuery,
   useGetDeliveryQuoteQuery,
   useGetCheckoutSummaryQuery,
   usePlaceOrderMutation,

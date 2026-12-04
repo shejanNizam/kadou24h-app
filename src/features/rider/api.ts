@@ -132,6 +132,13 @@ export const riderApi = api.injectEndpoints({
       invalidatesTags: ['Delivery', 'Wallet', 'Rider'],
     }),
 
+    /** Car driver: "Arrivé à {town}" for every parcel I carry there */
+    markArrived: build.mutation<{ arrived: number; townId: string; town: string }, string>({
+      query: (townId) => ({ url: '/deliveries/rider/arrived', method: 'POST', body: { townId } }),
+      transformResponse: unwrap<{ arrived: number; townId: string; town: string }>,
+      invalidatesTags: ['Delivery'],
+    }),
+
     // ── COD cash ───────────────────────────────────────────────────
     getCodSettlements: build.infiniteQuery<Paginated<CodSettlement>, void, number>({
       infiniteQueryOptions: { initialPageParam: 1, getNextPageParam: nextPage },
@@ -192,6 +199,7 @@ export const {
   useGoingToPickupMutation,
   useVerifyPickupMutation,
   useVerifyHandoverMutation,
+  useMarkArrivedMutation,
   useGetCodSettlementsInfiniteQuery,
   useDeclareCodMutation,
   useGetStoreLinksQuery,

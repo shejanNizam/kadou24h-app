@@ -266,7 +266,7 @@ function LegTimeline({ legs, routeSteps }: { legs: DeliveryLegSummary[]; routeSt
             <View style={[styles.flex, styles.legText]}>
               <AppText variant="smallMedium">{title}</AppText>
               <AppText variant="caption" color={live ? Colors.primary : Colors.textMuted}>
-                {t(`status.delivery.${leg.status}`)}
+                {leg.arrivedAt && leg.status !== 'delivered' ? t('order.legArrived', { town: step?.toName ?? leg.toTownName ?? '' }) : t(`status.delivery.${leg.status}`)}
               </AppText>
             </View>
           </View>

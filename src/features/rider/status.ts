@@ -52,25 +52,29 @@ export function riderStep(status: DeliveryStatus): RiderStep {
 /** Who stands on the other side of a handover */
 export type Party = 'store' | 'customer' | 'carDriver' | 'motoRider';
 
-type LegLike = Pick<RiderDelivery, 'fromKind' | 'toKind' | 'legType' | 'orderId'>;
+type LegLike = Pick<RiderDelivery, 'fromKind' | 'toKind' | 'legType' | 'legNumber' | 'orderId' | 'subOrderId'>;
+
+/** The driver of another leg of the same parcel: v2 orders say moto or car per leg */
+const driverOfLeg = (d: LegLike, legNumber: number, fallback: Party): Party => {
+  const kind = d.subOrderId?.route?.steps?.[legNumber - 1]?.kind;
+  return kind === 'car' ? 'carDriver' : kind === 'moto' ? 'motoRider' : fallback;
+};
 
 /**
- * Who gives me the parcel: the store, or at a bus station the driver of the
- * previous leg (the moto rider for the car leg, the car driver for the last mile).
+ * Who gives me the parcel: the store, or at a station the driver of the previous leg
+ * (the moto rider for the first car, a car driver for a change of car or the last moto).
  */
 export const pickupFrom = (d: LegLike): Party =>
-  d.fromKind === 'vendor' ? 'store' : d.legType === 'line_haul' ? 'motoRider' : 'carDriver';
+  d.fromKind === 'vendor' ? 'store' : driverOfLeg(d, d.legNumber - 1, d.legType === 'line_haul' ? 'motoRider' : 'carDriver');
 
 /**
- * Who I give it to: the customer (at the door, or at the destination station
- * for "station pickup" orders), else the next leg's driver at the station.
+ * Who I give it to: the customer (at the door, or where they collect it), else the next
+ * leg's driver at the station (a car driver, or the moto rider of the last mile).
  */
 export const handoverTo = (d: LegLike): Party =>
   d.toKind === 'customer' || (d.legType === 'line_haul' && d.orderId?.deliveryType === 'station_pickup')
     ? 'customer'
-    : d.legType === 'first_mile'
-      ? 'carDriver'
-      : 'motoRider';
+    : driverOfLeg(d, d.legNumber + 1, d.legType === 'first_mile' ? 'carDriver' : 'motoRider');
 
 /** Before pickup the rider heads to the giver; after, to the receiver */
 export const headingTo = (d: Pick<RiderDelivery, 'status'>) => (riderStep(d.status) === 'handoverCode' ? 'to' : 'from');

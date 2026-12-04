@@ -714,7 +714,6 @@
   "checkout": {
     "title": "Checkout",
     "address": "Delivery address",
-    "pickupContact": "Name and phone of the person collecting the parcel at the station.",
     "deliveryMethod": "Delivery method",
     "type": {
       "local": "Home delivery",
@@ -730,7 +729,6 @@
       "pickupHint": "Collect in town — the driver writes to you in the chat.",
       "pickupHintWithFee": "Collect in town · {{amount}}"
     },
-    "routeHome": "To your door",
     "routePickup": "Pickup in {{town}} — the driver will write to you in the chat.",
     "routeShortened": "Route limited to 3 steps: pickup in {{town}} (the driver will write to you).",
     "routePickupNoHome": "Pickup in {{town}} (home delivery unavailable for this address).",
@@ -743,24 +741,8 @@
     "quotePickupOnly": "Pickup in {{town}} · the driver writes in chat",
     "quoteOptions": "{{pickup}} pickup · {{home}} home",
     "quoteStorePickup": "Store pickup in {{town}}: free",
-    "typeHint": {
-      "local": "A moto rider brings your order.",
-      "intercity": "Moto → car → moto, right to your door.",
-      "station_pickup": "You collect the parcel at the chosen station."
-    },
-    "destinationStation": "Destination station",
-    "pickupStation": "Pickup station",
-    "chooseStation": "Choose a station",
-    "noStations": "No station available right now.",
     "eta_one": "about {{count}} h",
     "eta_other": "about {{count}} h",
-    "legsIntercity": "3 legs: moto → car → moto. Each leg is tracked in the order.",
-    "addressInArrivalCity": "The parcel arrives in {{city}}: the delivery address must be in {{city}}. Add your address there (or choose another one).",
-    "addAddressIn": "Add an address in {{city}}",
-    "addressUsedForCity": "Your address in {{city}} is used for this delivery.",
-    "legsShare": "Moto {{first}} → bus {{bus}} → moto {{last}}",
-    "legsSharePickup": "Moto {{first}} → bus {{bus}}",
-    "legsPickup": "2 legs: moto → car. We'll let you know when it reaches the station.",
     "instructions": "Special instructions",
     "instructionsHint": "e.g. call when you arrive, ring at the gate",
     "payment": "Payment",
@@ -772,7 +754,6 @@
     },
     "summary": "Summary",
     "needAddress": "Add an address to see the delivery fee.",
-    "needStation": "Choose a station to see the delivery fee.",
     "deliveryShort": "Delivery",
     "subtotal": "Subtotal",
     "delivery": "Delivery",
@@ -968,7 +949,8 @@
       "preparing": "Your order is being prepared",
       "onTheWay": "Your order is on its way",
       "delivered": "Order delivered. Have a nice day!"
-    }
+    },
+    "legArrived": "Arrived in {{town}}"
   },
   "track": {
     "title": "Delivery tracking",
@@ -1853,6 +1835,17 @@
       "title": "Add your plate and vest number",
       "text": "For passenger safety, moto-taxis need both. Until then you get deliveries but no passengers.",
       "action": "Complete my vehicle"
+    },
+    "arrival": {
+      "title": "Arrived in town? One tap for every parcel for that town.",
+      "button_one": "Arrived in {{town}} · {{count}} parcel",
+      "button_other": "Arrived in {{town}} · {{count}} parcels",
+      "confirmTitle": "Arrived in {{town}}?",
+      "confirmText_one": "{{count}} parcel will be marked as arrived. The customer or the next rider is told.",
+      "confirmText_other": "{{count}} parcels will be marked as arrived. The customers or the next riders are told.",
+      "confirm": "Yes, I have arrived",
+      "done_one": "{{count}} parcel arrived in {{town}}",
+      "done_other": "{{count}} parcels arrived in {{town}}"
     }
   },
   "cash": {
@@ -1984,14 +1977,14 @@
       "verified": "Verified",
       "rejected": "Rejected"
     },
-    "routesHint": "The trips you make regularly, from one bus station to another.",
+    "routesHint": "The towns you drive between regularly, both ways. You see those parcels first.",
     "routeN": "Route {{n}}",
-    "from": "From",
-    "to": "To",
-    "pickStation": "Choose a station",
+    "pickTown": "Choose a town",
+    "townA": "Town",
+    "townB": "And",
     "addRoute": "Add a route",
     "routeRequired": "Add at least one complete route",
-    "routeSame": "A route links two different stations",
+    "routeSame": "A route links two different towns",
     "payoutHint": "Where to receive your earnings. You can add it later, before your first withdrawal.",
     "reviewNote": "The Kadou24h team checks your application, usually within 48 h. You will get a notification.",
     "openRiderMode": "Open rider mode",

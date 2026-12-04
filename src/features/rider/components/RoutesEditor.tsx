@@ -1,45 +1,61 @@
 import Feather from '@expo/vector-icons/Feather';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
 import { AppText } from '@/components/ui/AppText';
 import { BottomSheet } from '@/components/ui/BottomSheet';
 import { Button } from '@/components/ui/Button';
-import { Colors, Radius, Spacing } from '@/constants/theme';
-import { useGetStationsQuery } from '@/features/orders/api';
-import type { TransitStation } from '@/features/orders/types';
+import { TextField } from '@/components/ui/TextField';
+import { Colors, MinTouch, Radius, Spacing } from '@/constants/theme';
+import { townSearchKey, useGetTownsQuery, type Town } from '@/features/address/towns';
 
-import type { TransitRoute } from '../types';
+import type { CarRoute } from '../types';
 
 export interface RouteDraft {
-  from?: TransitStation;
-  to?: TransitStation;
+  a?: Pick<Town, '_id' | 'name' | 'region'>;
+  b?: Pick<Town, '_id' | 'name' | 'region'>;
 }
 
 const MAX_ROUTES = 20;
+/** Rows shown at once in the town list */
+const MAX_ROWS = 60;
 
-/** Saved routes come populated (GET /riders/me); a plain id means the station was removed */
-export const routesFrom = (saved: TransitRoute[] = []): RouteDraft[] => {
-  const station = (s: TransitStation | string) => (typeof s === 'string' ? undefined : s);
-  const drafts = saved.map((r) => ({ from: station(r.fromStationId), to: station(r.toStationId) }));
+/** Saved routes come populated (GET /riders/me); a plain id means the town was removed */
+export const routesFrom = (saved: CarRoute[] = []): RouteDraft[] => {
+  const town = (x: CarRoute['townA']) => (typeof x === 'string' ? undefined : x);
+  const drafts = saved.map((r) => ({ a: town(r.townA), b: town(r.townB) }));
   return drafts.length ? drafts : [{}];
 };
 
 /** Complete routes as the API wants them, or an error key */
-export function routesPayload(routes: RouteDraft[]): { routes: { fromStationId: string; toStationId: string }[]; error?: 'routeRequired' | 'routeSame' } {
-  const complete = routes.filter((r) => r.from && r.to);
+export function routesPayload(routes: RouteDraft[]): { routes: { townA: string; townB: string }[]; error?: 'routeRequired' | 'routeSame' } {
+  const complete = routes.filter((r) => r.a && r.b);
   if (!complete.length) return { routes: [], error: 'routeRequired' };
-  if (complete.some((r) => r.from!._id === r.to!._id)) return { routes: [], error: 'routeSame' };
-  return { routes: complete.map((r) => ({ fromStationId: r.from!._id, toStationId: r.to!._id })) };
+  if (complete.some((r) => r.a!._id === r.b!._id)) return { routes: [], error: 'routeSame' };
+  return { routes: complete.map((r) => ({ townA: r.a!._id, townB: r.b!._id })) };
 }
 
-/** Bus driver: the station → station trips I make regularly (stores pick me for those). */
+/**
+ * Car driver (client, 2026-12-03): the towns I drive between, both ways. I see those parcels
+ * first, wherever I am, and stores pick me for them.
+ */
 export function RoutesEditor({ routes, onChange, error }: { routes: RouteDraft[]; onChange: (routes: RouteDraft[]) => void; error?: string }) {
   const { t } = useTranslation();
-  const { data: stations = [] } = useGetStationsQuery();
-  const [picking, setPicking] = useState<{ index: number; end: 'from' | 'to' } | null>(null);
-  const name = (s?: TransitStation) => (s ? `${s.name} (${s.city})` : t('kycRider.pickStation'));
+  const { data: towns = [] } = useGetTownsQuery();
+  const [picking, setPicking] = useState<{ index: number; end: 'a' | 'b' } | null>(null);
+  const [search, setSearch] = useState('');
+  const name = (town?: RouteDraft['a']) => town?.name ?? t('kycRider.pickTown');
+
+  const shown = useMemo(() => {
+    const key = townSearchKey(search);
+    return towns.filter((town) => !key || townSearchKey(town.name).includes(key)).slice(0, MAX_ROWS);
+  }, [towns, search]);
+
+  const close = () => {
+    setPicking(null);
+    setSearch('');
+  };
 
   return (
     <>
@@ -55,8 +71,8 @@ export function RoutesEditor({ routes, onChange, error }: { routes: RouteDraft[]
               </Pressable>
             )}
           </View>
-          <StationButton label={t('kycRider.from')} value={name(r.from)} empty={!r.from} onPress={() => setPicking({ index: i, end: 'from' })} />
-          <StationButton label={t('kycRider.to')} value={name(r.to)} empty={!r.to} onPress={() => setPicking({ index: i, end: 'to' })} />
+          <TownButton label={t('kycRider.townA')} value={name(r.a)} empty={!r.a} onPress={() => setPicking({ index: i, end: 'a' })} />
+          <TownButton label={t('kycRider.townB')} value={name(r.b)} empty={!r.b} onPress={() => setPicking({ index: i, end: 'b' })} />
         </View>
       ))}
       <Button title={t('kycRider.addRoute')} variant="outline" icon="plus" onPress={() => onChange([...routes, {}])} disabled={routes.length >= MAX_ROUTES} />
@@ -66,37 +82,42 @@ export function RoutesEditor({ routes, onChange, error }: { routes: RouteDraft[]
         </AppText>
       ) : null}
 
-      <BottomSheet visible={picking !== null} title={picking?.end === 'to' ? t('kycRider.to') : t('kycRider.from')} onClose={() => setPicking(null)}>
-        <ScrollView>
-          {stations.map((s) => (
+      <BottomSheet visible={picking !== null} title={t('kycRider.pickTown')} onClose={close}>
+        <TextField icon="search" placeholder={t('address.searchTown')} value={search} onChangeText={setSearch} autoCorrect={false} />
+        {shown.length === 0 ? (
+          <AppText color={Colors.textMuted} style={styles.empty}>
+            {t('address.noTownFound')}
+          </AppText>
+        ) : (
+          shown.map((town) => (
             <Pressable
-              key={s._id}
+              key={town._id}
               onPress={() => {
                 if (!picking) return;
-                onChange(routes.map((r, k) => (k === picking.index ? { ...r, [picking.end]: s } : r)));
-                setPicking(null);
+                onChange(routes.map((r, k) => (k === picking.index ? { ...r, [picking.end]: town } : r)));
+                close();
               }}
               accessibilityRole="button"
-              style={styles.stationRow}>
-              <Feather name="home" size={16} color={Colors.primary} />
+              style={styles.townRow}>
+              <Feather name="map-pin" size={16} color={Colors.primary} />
               <View style={styles.flex}>
-                <AppText variant="bodyMedium">{s.name}</AppText>
+                <AppText variant="bodyMedium">{town.name}</AppText>
                 <AppText variant="caption" color={Colors.textMuted}>
-                  {[s.city, s.region].filter(Boolean).join(' · ')}
+                  {t('address.townRegion', { region: town.region })}
                 </AppText>
               </View>
             </Pressable>
-          ))}
-        </ScrollView>
+          ))
+        )}
       </BottomSheet>
     </>
   );
 }
 
-function StationButton({ label, value, empty, onPress }: { label: string; value: string; empty: boolean; onPress: () => void }) {
+function TownButton({ label, value, empty, onPress }: { label: string; value: string; empty: boolean; onPress: () => void }) {
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} style={styles.station}>
-      <AppText variant="caption" color={Colors.textMuted} style={styles.stationLabel}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${label}: ${value}`} style={styles.town}>
+      <AppText variant="caption" color={Colors.textMuted} style={styles.townLabel}>
         {label}
       </AppText>
       <AppText variant="body" color={empty ? Colors.textSubtle : Colors.text} style={styles.flex} numberOfLines={1}>
@@ -111,7 +132,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm },
   route: { gap: Spacing.sm, padding: Spacing.lg, borderRadius: Radius.lg, borderWidth: 1, borderColor: Colors.border },
-  station: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, backgroundColor: Colors.surface },
-  stationLabel: { width: 40 },
-  stationRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, paddingVertical: Spacing.md, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  town: { flexDirection: 'row', alignItems: 'center', gap: Spacing.sm, padding: Spacing.md, borderRadius: Radius.md, backgroundColor: Colors.surface },
+  townLabel: { width: 56 },
+  townRow: { flexDirection: 'row', alignItems: 'center', gap: Spacing.md, minHeight: MinTouch, paddingVertical: Spacing.sm, borderBottomWidth: 1, borderBottomColor: Colors.border },
+  empty: { textAlign: 'center', paddingVertical: Spacing.lg },
 });

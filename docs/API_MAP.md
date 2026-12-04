@@ -83,11 +83,11 @@ PATCH  /addresses/:addressId/default  [...APP_ROLES]
 DELETE /addresses/:addressId  [...APP_ROLES]
 GET    /towns  [public]  → town picker of addresses and stores (2026-12-03)
 GET    /towns/nearest?lat=&lng=  [public]  → suggests the town of a pin
-GET    /delivery-quote?vendorId=&townId=&lat=&lng=  [public]  → route + price to another town (product page / checkout, step 3; not used by the app yet)
+GET    /delivery-quote?vendorId=&townId=&lat=&lng=  [public]  → route + price to another town (DeliveryQuoteBanner on the product and store pages)
 GET    /categories  [public]
 GET    /categories/tree  [public]
 GET    /categories/:id  [public]
-GET    /transit-stations  [public]
+GET    /transit-stations  [public]  (old station system: no longer used by the app)
 GET    /vendors/me  [...APP_ROLES]
 PUT    /vendors/me/application  [...APP_ROLES]
 POST   /vendors/me/application/submit  [...APP_ROLES]
@@ -227,7 +227,7 @@ GET    /reviews/product/:productId  [public]
 - `POST /payments/initiate` now refuses COD orders and cancelled orders.
 - `GET /orders/my-orders?status=` accepts several statuses, comma-separated (`cancelled,partially_cancelled`).
 - `GET /orders/:id` (customer): `subOrders[].reviewed`, and `currentRiderId.userId { name, avatar }` (never the phone). `GET /deliveries/:id/track` has the same rider name.
-- Checkout: `intercity` and `station_pickup` require `destinationStationId` (clear 400 otherwise, and when that station is the store's own nearest station). Each split has `stationRoute { fromStationName, fromCity, toStationName, toCity, estimatedHours }`. Station pickup costs the intercity rate minus the last moto leg (min 10 000 GNF) — it used to be a flat 10 000 that left the bus driver 0.
+- Checkout (2026-12-03): the app sends `receive: home | pickup` and no `deliveryType`; the server routes each store's part from the towns (`route`, `deliveryOptions`, `receiveChoice`, `customerTown`). Older app versions: `intercity` and `station_pickup` require `destinationStationId` (clear 400 otherwise, and when that station is the store's own nearest station). Each split has `stationRoute { fromStationName, fromCity, toStationName, toCity, estimatedHours }`. Station pickup costs the intercity rate minus the last moto leg (min 10 000 GNF) — it used to be a flat 10 000 that left the bus driver 0.
 
 ## Changed for the app, Phase 5 (2026-10-20)
 - `POST /conversations` takes the **subject**, never a recipient: `{ type: "buyer_seller", vendorId }` · `{ type: "worker", workerProfileId }` · `{ type: "order", subOrderId, with: "vendor" | "rider" | "customer" }` · `{ type: "job_application", applicationId }`. The server finds the other person and both modes; voice is allowed only for buyer ↔ rider of that order.
@@ -243,6 +243,7 @@ GET    /reviews/product/:productId  [public]
 - Sockets `ride:offer`, `ride:offer_gone`, `ride:updated`, `ride:location`; push type `ride_update` (`data.kind: "ride"`, `rideId`, `offer`). Public settings `rides`.
 
 ## Changed for the app — Open dispatch, COD fees, demo payments (2026-10-23)
+- Car driver (town routes): `POST /deliveries/rider/arrived { townId }` → `{ arrived, townId, town }` ("Arrivé à {town}" once for all my parcels there; `ArrivalBar` on the ongoing tab). Routes are town pairs: `carRoutes: [{ townA, townB }]` on `PUT /riders/me/application` and `PATCH /riders/me`. Offers carry `fromTown`, `toTown`, `toTownId`; my deliveries `toTownId`, `toTownName`, `arrivedAt`, and `subOrderId.route.steps[].kind`.
 - `GET /deliveries/rider/offers` → `{ isOnline, offers[] }`; `POST /deliveries/:id/claim` (409 = someone was faster); `POST /deliveries/:id/skip`. Sockets `delivery:offer`, `delivery:offer_gone`, `delivery:withdrawn`. Push `data.offer: true` → "Near me" tab.
 - Rider delivery rows: `reservedUntil` (a store's pick: answer before). Vendor legs: `offerOpenedAt`, `reservedUntil`, `noRiderAlertedAt`.
 - Checkout summary `pricing.payNow`, `pricing.payOnDelivery`; orders `upfrontAmount`, `feesPaidAt`. COD orders start `pending_payment` until the fees are paid (`POST /payments/initiate` with an online method).

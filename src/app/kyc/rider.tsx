@@ -38,7 +38,7 @@ type Step = 'type' | 'vehicle' | 'identity' | 'routes' | 'payout' | 'review';
 
 /**
  * "Become a delivery partner": moto rider (local deliveries) or bus driver
- * (station → station). Saved as a draft after each step
+ * (town ↔ town). Saved as a draft after each step
  * (PUT /riders/me/application), then submitted for the admin's review.
  * The same screen shows the state afterwards: pending, approved, suspended.
  */
@@ -137,7 +137,7 @@ function ApplicationForm({ rider }: { rider?: MyRider }) {
   const [nationalId, setNationalId] = useState(rider?.nationalIdNumber ?? '');
   const [docs, setDocs] = useState<Partial<Record<RiderDocumentType, FileRef>>>(Object.fromEntries((rider?.documents ?? []).map((d) => [d.type, d.file])));
   // Step 4 — routes (bus drivers)
-  const [routes, setRoutes] = useState<RouteDraft[]>(() => routesFrom(rider?.transitRoutes));
+  const [routes, setRoutes] = useState<RouteDraft[]>(() => routesFrom(rider?.carRoutes));
   // Step 5 — payout (lives in the rider wallet, created with the first draft)
   const { data: wallet, isFetching: walletLoading } = useGetWalletQuery('rider', { skip: !rider });
   const [payoutSheet, setPayoutSheet] = useState(false);
@@ -183,7 +183,7 @@ function ApplicationForm({ rider }: { rider?: MyRider }) {
     } else if (step === 'routes') {
       const payload = routesPayload(routes);
       if (payload.error) next.routes = t(`kycRider.${payload.error}`);
-      body = { transitRoutes: payload.routes };
+      body = { carRoutes: payload.routes };
     }
     setErrors(next);
     if (Object.keys(next).length) return;
@@ -396,8 +396,8 @@ function ApplicationForm({ rider }: { rider?: MyRider }) {
                 <SummaryRow
                   icon="navigation"
                   text={routes
-                    .filter((r) => r.from && r.to)
-                    .map((r) => `${r.from!.city} → ${r.to!.city}`)
+                    .filter((r) => r.a && r.b)
+                    .map((r) => `${r.a!.name} ↔ ${r.b!.name}`)
                     .join(', ')}
                   onEdit={() => go('routes')}
                 />

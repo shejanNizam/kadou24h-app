@@ -4,7 +4,7 @@
  * stores I deliver for. Mirrors kadou24h-server rider_profile, delivery
  * (tracking + handover), wallet (cod settlements) and vendor_rider_link.
  */
-import type { AddressSnapshot, DeliveryStatus, DeliveryType, EndpointKind, GeoPoint, LegType, PaymentMethod, SubOrderItem, TransitStation } from '@/features/orders/types';
+import type { AddressSnapshot, DeliveryStatus, DeliveryType, EndpointKind, GeoPoint, LegType, PaymentMethod, SubOrderItem } from '@/features/orders/types';
 import type { LinkStatus } from '@/features/vendor/types';
 import type { ApplicationStatus, FileRef } from '@/types/api';
 
@@ -43,10 +43,10 @@ export interface RiderDocument {
   note?: string;
 }
 
-export interface TransitRoute {
-  /** Populated on GET /riders/me */
-  fromStationId: TransitStation | string;
-  toStationId: TransitStation | string;
+/** v2: the towns a car driver drives between, both ways (populated on GET /riders/me) */
+export interface CarRoute {
+  townA: { _id: string; name: string; region: string } | string;
+  townB: { _id: string; name: string; region: string } | string;
 }
 
 /** GET /riders/me: my own profile */
@@ -58,7 +58,7 @@ export interface MyRider {
   vestNumber?: string;
   cityArea?: string;
   nationalIdNumber?: string;
-  transitRoutes: TransitRoute[];
+  carRoutes?: CarRoute[];
   documents: RiderDocument[];
   isOnline: boolean;
   lastLocation?: { lat: number; lng: number };
@@ -76,12 +76,12 @@ export interface RiderInput {
   vestNumber?: string;
   cityArea?: string;
   nationalIdNumber?: string;
-  transitRoutes?: { fromStationId: string; toStationId: string }[];
+  carRoutes?: { townA: string; townB: string }[];
   documents?: { type: RiderDocumentType; file: FileRef }[];
 }
 
 /** After approval: identity (type, national id, documents) is locked */
-export type RiderUpdate = Pick<RiderInput, 'vestNumber' | 'cityArea' | 'transitRoutes'> & { vehicle?: Omit<RiderVehicle, 'type'> };
+export type RiderUpdate = Pick<RiderInput, 'vestNumber' | 'cityArea' | 'carRoutes'> & { vehicle?: Omit<RiderVehicle, 'type'> };
 
 // ── Deliveries ───────────────────────────────────────────────────────
 /** new = waiting for my answer · ongoing = accepted → in transit · completed = finished */
@@ -116,6 +116,10 @@ export interface DeliveryOffer {
   fromMyStore: boolean;
   /** Bus: I run this route */
   servesRoute?: boolean;
+  /** Town routes (v2): the towns of a car leg */
+  fromTown?: string;
+  toTown?: string;
+  toTownId?: string;
   openedAt: string;
   canTake: boolean;
   blockedReason?: 'too_many' | 'cash_limit' | 'on_ride';
@@ -134,6 +138,8 @@ interface DeliverySubOrder {
   items: Pick<SubOrderItem, 'name' | 'qty' | 'removed' | 'image'>[];
   /** Cash the customer pays the rider (COD), when `collectsCash` */
   codAmountToCollect?: number;
+  /** v2 orders: moto or car for each leg (leg n = steps[n - 1]), so a driver knows who hands over */
+  route?: { steps: { kind: 'moto' | 'car' }[] };
 }
 
 interface DeliveryOrder {
@@ -162,6 +168,12 @@ export interface RiderDelivery {
   /** GNF: all of it is mine */
   fee: number;
   collectsCash: boolean;
+  /** Town routes (v2): the towns of the leg; a car driver taps "Arrivé à {toTownName}" once for all */
+  fromTownId?: string;
+  toTownId?: string;
+  fromTownName?: string;
+  toTownName?: string;
+  arrivedAt?: string;
   declineReason?: string;
   pinLockedUntil?: string;
   /** Sent to me by a store: answer before this, or it goes back to the nearby riders */

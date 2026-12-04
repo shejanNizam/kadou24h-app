@@ -19,10 +19,7 @@ Legend: 🆕 not in the Figma (we add it) · ✏️ changed from the Figma · �
   - The customer pays a **platform fee (1 000 GNF)** per order.
   - The rider earns the **delivery fee**.
   - Customer money is held in **escrow** until delivery.
-- **Delivery types:**
-  - `local` — moto, inside the city
-  - `intercity` — 3 legs: moto → bus → moto
-  - `station_pickup` — the customer collects at a bus station
+- **Delivery (town routes, 2026-12-03, server `docs/INTERCITY_PLAN.md`):** the customer chooses nothing about the route. The server routes each store's part from the store's town to the customer's town: same town with motos → one moto (`local` route); else a moto to the departure point (if the store's town has motos), 1–2 cars (fewest cars, then cheapest, max 3 steps), then a moto to the door or the customer collects in a town. The customer only picks **À domicile / Je récupère**. Orders are `deliveryType: town_route`; `local`, `intercity`, `station_pickup` are older orders (still displayed).
 - **PIN handovers:** every handover is confirmed with a 4-digit PIN. The receiver shows a code and the giver types it. A rider never *sees* a PIN, they only type one.
 - **Jobs:** any user can post jobs (5 000 GNF to publish) or apply. Unlocking a candidate's CV costs 5 000 GNF. A spontaneous application to a store costs 5 000 GNF. Subscription plans (admin-defined) give CV visibility.
 - **Chat:** buyer↔seller, customer↔rider (voice only here), worker chats and job chats. Contacts are masked. 3 violations → 24h chat restriction. 5 → account suspended.
@@ -211,9 +208,9 @@ One multi-step form component with a progress bar ("Step 2 of 3"). It saves a dr
 - ❌ GST line.
 
 ### 5.5 Checkout ✏️
-`POST /orders/checkout-summary` (re-runs whenever the address, delivery type or payment changes) → `POST /orders`.
-1. **Address:** map preview + Change (address sheet).
-2. **Delivery method:** `local` (Home delivery, fee by distance) / `intercity` (🆕 **destination station picker**, `GET /transit-stations`; ETA in hours/days; "3 étapes: moto → bus → moto") / `station_pickup` (🆕 station picker).
+`POST /orders/checkout-summary` (re-runs whenever the address, the choice or payment changes) → `POST /orders`. No `deliveryType` is sent.
+1. **Address:** map preview + Change (address sheet). An address whose town can't be found → "Compléter l'adresse" (`ADDRESS_TOWN_REQUIRED`).
+2. **Delivery choice** (only when `receiveChoice`): **À domicile / Je récupère**, each with its price. Each store line shows its towns (Conakry → Labé), the steps' prices, the time, and "Retrait à {ville}" when the parcel is collected.
 3. Special instructions.
 4. **Payment:** COD · Orange Money · MTN Mobile Money · Card.
 5. **Summary (in this order):** Subtotal · Delivery fee · Tax (hidden if 0) · Platform fee · **Total**.
@@ -229,7 +226,7 @@ One multi-step form component with a progress bar ("Step 2 of 3"). It saves a dr
 `GET /orders/:id` + socket `delivery:status_changed`.
 - **One block per store (sub-order):** items, sub-order status timeline (New → Accepted → Preparing → Ready for pickup → In delivery → Delivered / Cancelled), rider (name, photo, vehicle, rating, **no phone**), **Track** and **Chat with seller** / **Chat with rider** (rider chat only once one is assigned).
 - 🆕 **Delivery PIN card per sub-order:** big 4 digits + *"Donnez ce code au livreur à la réception"*. Only the customer sees it. Source: `subOrders[].deliveryPin` in `GET /orders/:id` (absent once delivered).
-- 🆕 **Intercity:** a 3-leg timeline (moto → bus → moto) with the partner name and status per leg. The live map is shown only on moto legs.
+- 🆕 **Another town:** the towns of the route, one line per leg (moto / car, towns only, never stations), "Arrivé à {ville}" once the car has arrived, "Retrait à {ville} — le chauffeur vous écrira" for a collected parcel. The live map is shown only on moto legs.
 - 🆕 **Order modified notice:** "Votre commande a été modifiée — nouveau total: X GNF" + reason.
 - Payment status: Unpaid · Paid · Partially refunded · Refunded.
 - **Cancel** ✏️: visible **only while no sub-order has reached `preparing`** (otherwise disabled, with the reason shown). Reason chips + text (min 3 chars). `POST /orders/:id/cancel` cancels the **whole order**.
@@ -363,9 +360,9 @@ Shared wallet module. Rider earning = delivery fee. Total, today, delivery count
 
 ---
 
-## 8. Bus driver (`partnerType: transit`) 🆕 (whole flow is new)
-- **KYC:** same as the rider, plus **routes**: one or more station → station pairs (`GET /transit-stations`), e.g. "Gare Madina (Conakry) → Gare de Labé".
-- **Deliveries:** only `line_haul` legs. Each card shows from station → to station and the parcel count.
+## 8. Car driver (`partnerType: transit`) 🆕 (whole flow is new)
+- **KYC:** same as the rider, plus **routes**: town pairs, both ways (`carRoutes`), e.g. "Conakry ↔ Labé". He sees those parcels first, wherever he is. (Older station pairs stay on the server for old orders.)
+- **Deliveries:** only `line_haul` legs, several at once. Offers show "Labé → Koubia". On the ongoing tab, one **"Arrivé à {ville}"** per town for all the parcels going there (`POST /deliveries/rider/arrived`): the next moto / car is then looked for, and customers who collect there are told; the driver writes to them in the chat where to meet and takes their code.
 - **Station relay (two codes per handover):**
   - **Rule: the person receiving shows a code, and the person giving types it.**
   - At the origin station (moto → bus): the bus driver **shows** the receive code and the moto rider **types** it. The moto rider shows the hand-off code and the bus driver types it to confirm pickup.

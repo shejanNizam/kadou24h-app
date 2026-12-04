@@ -7,7 +7,7 @@ import { Colors, Radius, Spacing } from '@/constants/theme';
 import { pickDefaultAddress, useGetAddressesQuery } from '@/features/address/api';
 import { townSearchKey, useGetTownsQuery } from '@/features/address/towns';
 import { useGetDeliveryQuoteQuery } from '@/features/orders/api';
-import { getApiErrorMessage } from '@/lib/api/errors';
+import { errorCode, getApiErrorMessage } from '@/lib/api/errors';
 import { formatGNF } from '@/lib/format';
 import { useAppSelector } from '@/store/hooks';
 
@@ -22,9 +22,7 @@ export function DeliveryQuoteBanner({ vendorId }: { vendorId: string }) {
   const towns = useGetTownsQuery(undefined, { skip: !signedIn });
   const address = pickDefaultAddress(addresses.data);
 
-  const townId =
-    address?.townId ??
-    towns.data?.find((town) => townSearchKey(town.name) === townSearchKey(address?.city ?? ''))?._id;
+  const townId = address?.townId ?? towns.data?.find((town) => townSearchKey(town.name) === townSearchKey(address?.city ?? ''))?._id;
 
   const quote = useGetDeliveryQuoteQuery(
     {
@@ -39,6 +37,8 @@ export function DeliveryQuoteBanner({ vendorId }: { vendorId: string }) {
   if (!signedIn || !townId || quote.isLoading) return null;
 
   if (quote.isError) {
+    // Only "no car goes to your town" helps the buyer; other problems (a store without a town) stay hidden
+    if (errorCode(quote.error) !== 'NO_ROUTE_TO_TOWN') return null;
     return (
       <View style={[styles.box, styles.warn]}>
         <Feather name="alert-circle" size={16} color={Colors.warningText} />
@@ -70,21 +70,14 @@ export function DeliveryQuoteBanner({ vendorId }: { vendorId: string }) {
 
   const eta = first.estimatedHours ? t('checkout.eta', { count: first.estimatedHours }) : null;
   const routeText = first.towns.length > 1 ? first.towns.join(' → ') : null;
-  const sub = hasTwo && homeOpt && pickupOpt
-    ? [
-        t('checkout.quoteOptions', { pickup: formatGNF(pickupOpt.total), home: formatGNF(homeOpt.total) }),
-        routeText,
-        eta,
-      ]
-        .filter(Boolean)
-        .join(' · ')
-    : [
-        first.receive === 'pickup_point' ? t('checkout.quotePickupOnly', { town: first.pickupTown ?? toName }) : null,
-        routeText,
-        eta,
-      ]
-        .filter(Boolean)
-        .join(' · ');
+  const sub =
+    hasTwo && homeOpt && pickupOpt
+      ? [t('checkout.quoteOptions', { pickup: formatGNF(pickupOpt.total), home: formatGNF(homeOpt.total) }), routeText, eta]
+          .filter(Boolean)
+          .join(' · ')
+      : [first.receive === 'pickup_point' ? t('checkout.quotePickupOnly', { town: first.pickupTown ?? toName }) : null, routeText, eta]
+          .filter(Boolean)
+          .join(' · ');
 
   return (
     <View style={styles.box}>

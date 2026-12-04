@@ -13,6 +13,7 @@ import { Skeleton } from '@/components/ui/Skeleton';
 import { Colors, MaxContentWidth, Radius, Spacing } from '@/constants/theme';
 import { NotificationBell } from '@/features/notifications/components/NotificationBell';
 import { useGetMyDeliveriesInfiniteQuery, useGetMyRiderQuery, useGetOffersQuery } from '@/features/rider/api';
+import { ArrivalBar } from '@/features/rider/components/ArrivalBar';
 import { DeliveryCard } from '@/features/rider/components/DeliveryCard';
 import { DeclineSheet } from '@/features/rider/components/DeliverySheets';
 import { OfferCard } from '@/features/rider/components/OfferCard';
@@ -156,6 +157,7 @@ export default function RiderDeliveriesScreen() {
           renderItem={({ item }) => <DeliveryCard delivery={item} onDecline={setDeclining} />}
           contentContainerStyle={[styles.inner, styles.list]}
           refreshControl={<RefreshControl refreshing={result.isFetching && !result.isLoading && !result.isFetchingNextPage} onRefresh={() => void result.refetch()} />}
+          ListHeaderComponent={tab === 'ongoing' ? <ArrivalBar deliveries={deliveries} /> : undefined}
           ListEmptyComponent={
             result.isLoading ? (
               <View style={styles.list}>

@@ -63,8 +63,8 @@ export default function StoreScreen() {
           </View>
         </View>
       ) : null}
-      {/* Not on my own store */}
       {store && <DeliveryQuoteBanner vendorId={store._id} />}
+      {/* Not on my own store */}
       {store && store.userId !== me?._id && <SpontaneousApply vendorId={store._id} storeName={store.storeName} />}
       <AppText variant="h3" style={styles.productsTitle}>
         {t('catalog.storeProducts', { count: store?.stats.totalProducts ?? 0 })}

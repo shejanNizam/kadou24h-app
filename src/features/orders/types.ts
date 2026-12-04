@@ -139,6 +139,9 @@ export interface DeliveryLegSummary {
   toKind: EndpointKind;
   toName: string;
   riderId?: string;
+  /** Town routes: the car reached its town ("Arrivé à {town}") */
+  toTownName?: string;
+  arrivedAt?: string;
 }
 
 export interface SubOrder {
@@ -255,16 +258,6 @@ export interface CheckoutInput {
   couponCode?: string;
 }
 
-export interface StationRoute {
-  fromStationName: string;
-  fromCity: string;
-  toStationName: string;
-  toCity: string;
-  estimatedHours?: number;
-  /** Who gets what: moto → bus → moto (lastMile 0 for pickup at the station) */
-  legFees?: { firstMile: number; lineHaul: number; lastMile: number };
-}
-
 export interface CheckoutSplit {
   vendorId: string;
   storeName: string;
@@ -272,7 +265,6 @@ export interface CheckoutSplit {
   subtotal: number;
   deliveryFee: number;
   deliveryDistanceKm?: number;
-  stationRoute?: StationRoute;
   /** v2: towns, steps and pickup info */
   route?: SubOrderRoute;
   /** v2: this store's fee per choice (absent = not available) */
@@ -337,15 +329,6 @@ export interface DeliveryQuote {
   from: { _id: string; name: string };
   to: { _id: string; name: string; homeDelivery: boolean };
   options: DeliveryQuoteOption[];
-}
-
-export interface TransitStation {
-  _id: string;
-  name: string;
-  city: string;
-  region?: string;
-  /** The server sends stations as { lat, lng } (not GeoJSON) */
-  location?: { lat: number; lng: number };
 }
 
 // ── Payments ─────────────────────────────────────────────────────────

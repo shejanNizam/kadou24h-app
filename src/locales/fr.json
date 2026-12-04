@@ -714,7 +714,6 @@
   "checkout": {
     "title": "Commande",
     "address": "Adresse de livraison",
-    "pickupContact": "Nom et téléphone de la personne qui récupère le colis à la gare.",
     "deliveryMethod": "Mode de livraison",
     "type": {
       "local": "Livraison à domicile",
@@ -730,7 +729,6 @@
       "pickupHint": "Retrait en ville — le chauffeur vous écrit dans le chat.",
       "pickupHintWithFee": "Retrait en ville · {{amount}}"
     },
-    "routeHome": "À domicile",
     "routePickup": "Retrait à {{town}} — le chauffeur vous écrira dans le chat.",
     "routeShortened": "Trajet limité à 3 étapes : retrait à {{town}} (le chauffeur vous écrira).",
     "routePickupNoHome": "Retrait à {{town}} (livraison à domicile indisponible ici).",
@@ -743,24 +741,8 @@
     "quotePickupOnly": "Retrait à {{town}} · le chauffeur vous écrit",
     "quoteOptions": "{{pickup}} retrait · {{home}} à domicile",
     "quoteStorePickup": "Retrait en boutique à {{town}} : gratuit",
-    "typeHint": {
-      "local": "Un livreur moto vous apporte la commande.",
-      "intercity": "Moto → véhicule → moto jusqu’à votre porte.",
-      "station_pickup": "Vous récupérez le colis à la gare choisie."
-    },
-    "destinationStation": "Gare d'arrivée",
-    "pickupStation": "Gare de retrait",
-    "chooseStation": "Choisir une gare",
-    "noStations": "Aucune gare disponible pour le moment.",
     "eta_one": "environ {{count}} h",
     "eta_other": "environ {{count}} h",
-    "legsIntercity": "3 étapes : moto → véhicule → moto. Suivi de chaque étape dans la commande.",
-    "addressInArrivalCity": "Le colis arrive à {{city}} : l'adresse de livraison doit être à {{city}}. Ajoutez votre adresse là-bas (ou choisissez-en une autre).",
-    "addAddressIn": "Ajouter une adresse à {{city}}",
-    "addressUsedForCity": "Votre adresse à {{city}} est utilisée pour cette livraison.",
-    "legsShare": "Moto {{first}} → car {{bus}} → moto {{last}}",
-    "legsSharePickup": "Moto {{first}} → car {{bus}}",
-    "legsPickup": "2 étapes : moto → véhicule. Nous vous prévenons à l’arrivée en gare.",
     "instructions": "Instructions spéciales",
     "instructionsHint": "Ex. : appeler en arrivant, sonner au portail",
     "payment": "Paiement",
@@ -772,7 +754,6 @@
     },
     "summary": "Récapitulatif",
     "needAddress": "Ajoutez une adresse pour voir les frais de livraison.",
-    "needStation": "Choisissez une gare pour voir les frais de livraison.",
     "deliveryShort": "Livraison",
     "subtotal": "Sous-total",
     "delivery": "Livraison",
@@ -968,7 +949,8 @@
       "preparing": "Votre commande est en préparation",
       "onTheWay": "Votre commande est en route",
       "delivered": "Commande livrée. Bonne journée !"
-    }
+    },
+    "legArrived": "Arrivé à {{town}}"
   },
   "track": {
     "title": "Suivi de livraison",
@@ -1853,6 +1835,17 @@
       "title": "Ajoutez votre plaque et votre numéro de gilet",
       "text": "Pour la sécurité des passagers, les moto-taxis doivent renseigner les deux. En attendant, vous recevez des livraisons mais pas de passagers.",
       "action": "Compléter mon véhicule"
+    },
+    "arrival": {
+      "title": "Arrivé en ville ? Un seul appui pour tous les colis de cette ville.",
+      "button_one": "Arrivé à {{town}} · {{count}} colis",
+      "button_other": "Arrivé à {{town}} · {{count}} colis",
+      "confirmTitle": "Arrivé à {{town}} ?",
+      "confirmText_one": "{{count}} colis sera marqué arrivé. Le client ou le livreur suivant est prévenu.",
+      "confirmText_other": "{{count}} colis seront marqués arrivés. Les clients ou les livreurs suivants sont prévenus.",
+      "confirm": "Oui, je suis arrivé",
+      "done_one": "{{count}} colis arrivé à {{town}}",
+      "done_other": "{{count}} colis arrivés à {{town}}"
     }
   },
   "cash": {
@@ -1984,14 +1977,14 @@
       "verified": "Vérifié",
       "rejected": "Refusé"
     },
-    "routesHint": "Les trajets que vous faites régulièrement, d’une gare routière à une autre.",
+    "routesHint": "Les villes entre lesquelles vous roulez régulièrement, dans les deux sens. Vous voyez ces colis en premier.",
     "routeN": "Trajet {{n}}",
-    "from": "De",
-    "to": "À",
-    "pickStation": "Choisir une gare",
+    "pickTown": "Choisir une ville",
+    "townA": "Ville",
+    "townB": "Et",
     "addRoute": "Ajouter un trajet",
     "routeRequired": "Ajoutez au moins un trajet complet",
-    "routeSame": "Un trajet relie deux gares différentes",
+    "routeSame": "Un trajet relie deux villes différentes",
     "payoutHint": "Où recevoir vos gains. Vous pourrez l’ajouter plus tard, avant votre premier retrait.",
     "reviewNote": "L’équipe Kadou24h vérifie votre demande, en général sous 48 h. Vous recevrez une notification.",
     "openRiderMode": "Ouvrir l’espace livreur",
