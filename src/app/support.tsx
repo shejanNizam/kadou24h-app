@@ -144,7 +144,8 @@ function TicketRow({ ticket: x }: { ticket: SupportTicket }) {
         <StatusPill label={t(`support.status.${x.status}`)} tone={TICKET_TONE[x.status]} />
       </View>
       <AppText variant="title" numberOfLines={1}>
-        {x.subject || t(`support.type.${x.type}`)}
+        {/* Tickets before 2026-12-08 got an English default subject: show the type instead */}
+        {x.subject && x.subject !== `Support Ticket ${x.ticketNumber}` ? x.subject : t(`support.type.${x.type}`)}
       </AppText>
       <AppText variant="small" color={Colors.textMuted} numberOfLines={2}>
         {x.resolution ? `${t('support.answer')} : ${x.resolution}` : x.description}
