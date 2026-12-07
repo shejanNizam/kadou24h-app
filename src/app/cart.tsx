@@ -1,7 +1,7 @@
 import Feather from '@expo/vector-icons/Feather';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -31,6 +31,7 @@ import { AddToCartControl } from '@/features/cart/components/AddToCartControl';
 import { ProductCard } from '@/features/catalog/components/ProductCard';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import { formatGNF } from '@/lib/format';
+import { storage, StorageKeys } from '@/lib/storage';
 import { useAppSelector } from '@/store/hooks';
 import { img } from '@/lib/image';
 
@@ -53,7 +54,17 @@ function Cart() {
   const unavailable = data?.unavailableItems ?? [];
   const closedStores = groups.filter((g) => !g.isOpen);
   const empty = !isLoading && groups.length === 0 && unavailable.length === 0;
-  const waiting = data?.waitingOrder;
+  // The banner shows with items in the cart only, until closed (client, 2026-12-07); the order
+  // stays in My orders and is cancelled by itself when its payment time is over
+  const [closedId, setClosedId] = useState<string | null>(null);
+  useEffect(() => {
+    void storage.get(StorageKeys.waitingOrderClosed).then(setClosedId);
+  }, []);
+  const waiting = data?.waitingOrder && data.waitingOrder._id !== closedId && groups.length > 0 ? data.waitingOrder : null;
+  const closeWaiting = (id: string) => {
+    setClosedId(id);
+    void storage.set(StorageKeys.waitingOrderClosed, id);
+  };
 
   const onClear = async () => {
     try {
@@ -86,11 +97,6 @@ function Cart() {
         <ErrorState error={error} onRetry={refetch} />
       ) : empty ? (
         <>
-          {waiting && (
-            <View style={styles.inner}>
-              <WaitingOrderCard order={waiting} />
-            </View>
-          )}
           <EmptyState
             icon="shopping-cart"
             title={t('cart.emptyTitle')}
@@ -104,7 +110,7 @@ function Cart() {
           <ScrollView
             contentContainerStyle={[styles.inner, styles.content]}
             refreshControl={<RefreshControl refreshing={isFetching && !isLoading} onRefresh={() => void refetch()} />}>
-            {waiting && <WaitingOrderCard order={waiting} />}
+            {waiting && <WaitingOrderCard order={waiting} onClose={() => closeWaiting(waiting._id)} />}
             {groups.length > 1 && <Banner tone="info" message={t('cart.multiStore', { count: groups.length })} />}
             {groups.map((g) => (
               <StoreGroup key={g.vendorId} group={g} />
@@ -279,7 +285,7 @@ function UnavailableItems({ items }: { items: CartItem[] }) {
  * An order placed from this cart that still waits for its payment (the payment screen was
  * left): pay it from its page, or order again to replace it. The items stay in the cart.
  */
-function WaitingOrderCard({ order }: { order: WaitingOrder }) {
+function WaitingOrderCard({ order, onClose }: { order: WaitingOrder; onClose: () => void }) {
   const { t, i18n } = useTranslation();
   const due = order.paymentDueAt ? new Date(order.paymentDueAt).toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' }) : null;
   return (
@@ -289,6 +295,9 @@ function WaitingOrderCard({ order }: { order: WaitingOrder }) {
         <AppText variant="bodyMedium" style={styles.flex}>
           {t('cart.waiting.title', { number: order.orderNumber })}
         </AppText>
+        <Pressable onPress={onClose} hitSlop={10} accessibilityRole="button" accessibilityLabel={t('common.close')}>
+          <Feather name="x" size={18} color={Colors.textMuted} />
+        </Pressable>
       </View>
       <AppText variant="small" color={Colors.textMuted}>
         {due ? t('cart.waiting.textDue', { amount: formatGNF(order.amountToPay), time: due }) : t('cart.waiting.text', { amount: formatGNF(order.amountToPay) })}

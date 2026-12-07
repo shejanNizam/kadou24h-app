@@ -162,6 +162,8 @@ export interface VendorLeg extends Omit<DeliveryLegSummary, 'riderId'> {
   reservedUntil?: string;
   /** Nobody took it for a while: the store and the Kadou24h team were told */
   noRiderAlertedAt?: string;
+  /** Town routes: the towns of this leg's step */
+  fromTownName?: string;
 }
 
 export interface VendorSubOrderDetails {

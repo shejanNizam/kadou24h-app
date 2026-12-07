@@ -216,6 +216,7 @@ function OrderBody({ data, refreshing, onRefresh }: { data: VendorSubOrderDetail
               <LegRow
                 key={leg._id}
                 leg={leg}
+                before={deliveries[i - 1]}
                 orderAccepted={so.status !== 'new'}
                 last={i === deliveries.length - 1}
                 onAssign={() => setAssignLeg(leg._id)}
@@ -300,12 +301,15 @@ function OrderBody({ data, refreshing, onRefresh }: { data: VendorSubOrderDetail
  */
 function LegRow({
   leg,
+  before,
   orderAccepted,
   last,
   onAssign,
   onChat,
 }: {
   leg: VendorLeg;
+  /** The leg before this one: a later leg opens when it moves (after a car: when the car arrives) */
+  before?: VendorLeg;
   orderAccepted: boolean;
   last: boolean;
   onAssign: () => void;
@@ -327,7 +331,11 @@ function LegRow({
         : t('vendorOrders.legSearching')
       : leg.status === 'pending_assignment' && leg.legNumber === 1 && !orderAccepted
         ? t('vendorOrders.legWaitAccept')
-        : null;
+        : leg.status === 'pending_assignment' && before
+          ? before.legType === 'line_haul' && leg.fromTownName
+            ? t('vendorOrders.legWaitCar', { town: leg.fromTownName })
+            : t('vendorOrders.legWaitPickup')
+          : null;
   return (
     <View style={[styles.leg, !last && styles.legDivider]}>
       <View style={styles.row}>

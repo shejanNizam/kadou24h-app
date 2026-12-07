@@ -953,6 +953,7 @@
     "legArrived": "Arrived in {{town}}"
   },
   "track": {
+    "toYou": "You",
     "title": "Delivery tracking",
     "status": {
       "pending_assignment": "Waiting for a rider",
@@ -1495,6 +1496,8 @@
     "legSearching": "Nearby riders can see it: the first to accept takes it. You can also send it to one rider.",
     "legNobody": "Still nobody: choose a rider, or wait. The Kadou24h team has been told.",
     "legWaitAccept": "Nearby riders will see it as soon as you accept the order.",
+    "legWaitCar": "Nothing to do: riders in {{town}} will see it as soon as the car gets there, and the first to accept takes it.",
+    "legWaitPickup": "Nothing to do: nearby riders will see it as soon as the parcel is picked up at the step before.",
     "legReserved": "Waiting for {{name}} to answer until {{time}}. Then it goes back to the nearby riders.",
     "progress": {
       "title": "Progress",
@@ -1714,6 +1717,12 @@
     "reference": "Transfer reference: {{ref}}"
   },
   "rider": {
+    "point": {
+      "inTown": "Car point in {{town}}",
+      "carsTo": "Cars to {{town}}",
+      "carsFrom": "Cars arriving from {{town}}",
+      "unset": "Exact place not saved yet: ask Kadou24h support"
+    },
     "assignedToYou": "Trip for you",
     "online": "Online",
     "offline": "Offline",

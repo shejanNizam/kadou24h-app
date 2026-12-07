@@ -44,6 +44,14 @@ export interface RiderDocument {
 }
 
 /** v2: the towns a car driver drives between, both ways (populated on GET /riders/me) */
+/** Town routes: a departure point end of a leg (server ICarPoint) */
+export interface CarPoint {
+  otherTown: string;
+  /** Where the cars from otherTown arrive (else: where they leave for it) */
+  arriving?: boolean;
+  unset?: boolean;
+}
+
 export interface CarRoute {
   townA: { _id: string; name: string; region: string } | string;
   townB: { _id: string; name: string; region: string } | string;
@@ -120,6 +128,8 @@ export interface DeliveryOffer {
   fromTown?: string;
   toTown?: string;
   toTownId?: string;
+  fromPoint?: CarPoint;
+  toPoint?: CarPoint;
   openedAt: string;
   canTake: boolean;
   blockedReason?: 'too_many' | 'cash_limit' | 'on_ride';
@@ -173,6 +183,9 @@ export interface RiderDelivery {
   toTownId?: string;
   fromTownName?: string;
   toTownName?: string;
+  /** A departure point end: the town its cars go to / come from, unset = not placed by the admin yet */
+  fromPoint?: CarPoint;
+  toPoint?: CarPoint;
   arrivedAt?: string;
   declineReason?: string;
   pinLockedUntil?: string;

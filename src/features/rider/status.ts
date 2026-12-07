@@ -95,3 +95,22 @@ export const legKm = (d: Pick<RiderDelivery, 'fromLocation' | 'toLocation'>) =>
   d.fromLocation && d.toLocation
     ? distanceKm({ lat: d.fromLocation.coordinates[1], lng: d.fromLocation.coordinates[0] }, d.toLocation)
     : undefined;
+
+/**
+ * Where to go, as the rider needs it (client, 2026-12-07): a departure point by its name and
+ * the town of its cars ("Gare de Bambeto · Voitures pour Labé"), never just "Conakry". When the
+ * admin hasn't placed the point yet, say so instead of sending the rider to the town centre.
+ */
+export function placeOf(d: Pick<RiderDelivery, 'fromName' | 'fromAddressText' | 'fromPoint' | 'toName' | 'toAddressText' | 'toPoint'>, side: 'from' | 'to', t: TFunction) {
+  const name = side === 'from' ? d.fromName : d.toName;
+  const addressText = side === 'from' ? d.fromAddressText : d.toAddressText;
+  const point = side === 'from' ? d.fromPoint : d.toPoint;
+  if (!point) return { title: name, lines: addressText ? [addressText] : [], unset: false };
+  return {
+    title: point.unset ? t('rider.point.inTown', { town: name }) : name,
+    lines: [t(point.arriving ? 'rider.point.carsFrom' : 'rider.point.carsTo', { town: point.otherTown }), point.unset ? t('rider.point.unset') : addressText].filter(
+      (x): x is string => Boolean(x),
+    ),
+    unset: Boolean(point.unset),
+  };
+}

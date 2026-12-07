@@ -35,4 +35,6 @@ export const StorageKeys = {
   adsSeen: 'k24.adsSeen',
   /** See lib/exitWatch */
   appAlive: 'k24.appAlive',
+  /** The waiting-for-payment order whose banner the customer closed in the cart */
+  waitingOrderClosed: 'k24.waitingOrderClosed',
 } as const;

@@ -386,6 +386,9 @@ export interface TrackedDelivery {
   toName: string;
   toLocation: GeoPoint;
   toAddressText?: string;
+  /** Town routes: the towns of the leg (shown instead of the departure points) */
+  fromTownName?: string;
+  toTownName?: string;
   riderId?: (OrderRider & { lastLocation?: GeoPoint; lastLocationAt?: string }) | null;
   subOrderId: { _id: string; subOrderNumber: string; status: SubOrderStatus; total: number };
   orderId: { _id: string; orderNumber: string };

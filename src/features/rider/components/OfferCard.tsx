@@ -11,6 +11,7 @@ import { getApiErrorMessage } from '@/lib/api/errors';
 import { formatGNF } from '@/lib/format';
 
 import { useClaimOfferMutation, useSkipOfferMutation } from '../api';
+import { placeOf } from '../status';
 import type { DeliveryOffer } from '../types';
 
 const km = (value: number) => `${value.toLocaleString(undefined, { maximumFractionDigits: 1 })} km`;
@@ -25,6 +26,10 @@ export function OfferCard({ offer }: { offer: DeliveryOffer }) {
   const [claim, { isLoading: claiming }] = useClaimOfferMutation();
   const [skip, { isLoading: skipping }] = useSkipOfferMutation();
   const to = offer.toName ?? offer.toArea ?? t('rider.offer.customer');
+  // Departure points: their name and the town of their cars (the customer's area stays vague until I accept)
+  const ends = { ...offer, toName: offer.toName ?? '', toAddressText: offer.toArea };
+  const fromPlace = placeOf(ends, 'from', t);
+  const toPlace = offer.toKind === 'station' ? placeOf(ends, 'to', t) : null;
 
   const onTake = async () => {
     try {
@@ -68,15 +73,15 @@ export function OfferCard({ offer }: { offer: DeliveryOffer }) {
         <Point
           icon={offer.fromKind === 'station' ? 'home' : 'shopping-bag'}
           color={Colors.primary}
-          title={offer.fromName}
-          sub={offer.fromAddressText}
+          title={fromPlace.title}
+          sub={fromPlace.lines.join(' · ')}
         />
         <View style={styles.line} />
         <Point
           icon={offer.toKind === 'station' ? 'home' : 'map-pin'}
           color={Colors.success}
-          title={to}
-          sub={offer.toName ? offer.toArea : undefined}
+          title={toPlace?.title ?? to}
+          sub={toPlace ? toPlace.lines.join(' · ') : offer.toName ? offer.toArea : undefined}
         />
       </View>
 

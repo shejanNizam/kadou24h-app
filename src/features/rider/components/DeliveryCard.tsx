@@ -12,7 +12,7 @@ import { getApiErrorMessage } from "@/lib/api/errors";
 import { formatGNF } from "@/lib/format";
 
 import { useAcceptDeliveryMutation } from "../api";
-import { cashToCollect, DELIVERY_TONE, legKm, riderStatusLabel } from "../status";
+import { cashToCollect, DELIVERY_TONE, legKm, placeOf, riderStatusLabel } from "../status";
 import type { RiderDelivery } from "../types";
 
 /** One leg in my list: where from → where to, my earning, the cash to collect. New ones: Accept / Decline. */
@@ -42,6 +42,9 @@ export function DeliveryCard({
           .filter(Boolean)
           .join(", ")
       : "";
+  // Departure points: their name and the town of their cars, not just the town
+  const from = placeOf(delivery, "from", t);
+  const to = placeOf(delivery, "to", t);
 
   const open = () =>
     router.push({
@@ -96,14 +99,15 @@ export function DeliveryCard({
           <Point
             icon={delivery.fromKind === "station" ? "home" : "shopping-bag"}
             color={Colors.primary}
-            title={delivery.fromName}
+            title={from.title}
+            sub={from.lines[0]}
           />
           <View style={styles.line} />
           <Point
             icon={delivery.toKind === "station" ? "home" : "map-pin"}
             color={Colors.success}
-            title={delivery.toName}
-            sub={drop}
+            title={delivery.toKind === "station" ? to.title : delivery.toName}
+            sub={drop || to.lines[0]}
           />
         </View>
 

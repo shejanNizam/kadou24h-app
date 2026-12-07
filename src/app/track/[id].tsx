@@ -72,9 +72,14 @@ export default function TrackScreen() {
   const to = toLatLng(data.toLocation);
   const rider = data.riderId;
   const riderAt = live ?? toLatLng(rider?.lastLocation);
+  // What the viewer doesn't know (client, 2026-12-07): towns rather than departure points, and
+  // "you" rather than the buyer's own name
+  const fromLabel = data.fromKind === 'station' ? (data.fromTownName ?? data.fromName) : data.fromName;
+  const toLabel =
+    data.toKind === 'customer' && data.isReceiver ? t('track.toYou') : data.toKind === 'station' ? (data.toTownName ?? data.toName) : data.toName;
   const markers: MapMarker[] = [
-    ...(from ? [{ id: 'from', kind: data.fromKind === 'station' ? ('station' as const) : ('store' as const), title: data.fromName, ...from }] : []),
-    ...(to ? [{ id: 'to', kind: data.toKind === 'station' ? ('station' as const) : ('customer' as const), title: data.toName, ...to }] : []),
+    ...(from ? [{ id: 'from', kind: data.fromKind === 'station' ? ('station' as const) : ('store' as const), title: fromLabel, ...from }] : []),
+    ...(to ? [{ id: 'to', kind: data.toKind === 'station' ? ('station' as const) : ('customer' as const), title: toLabel, ...to }] : []),
     ...(riderAt ? [{ id: 'rider', kind: 'rider' as const, title: rider?.userId?.name, ...riderAt }] : []),
   ];
   const v = rider?.vehicle;
@@ -91,8 +96,8 @@ export default function TrackScreen() {
         <View style={styles.card}>
           <AppText variant="h3">{t(`track.status.${data.status}`, { defaultValue: t(`status.delivery.${data.status}`) })}</AppText>
           <View style={styles.route}>
-            <Point color={Colors.primary} label={data.fromName} />
-            <Point color={Colors.success} label={data.toName} />
+            <Point color={Colors.primary} label={fromLabel} />
+            <Point color={Colors.success} label={toLabel} />
           </View>
           {!riderAt && (
             <AppText variant="caption" color={Colors.textMuted}>

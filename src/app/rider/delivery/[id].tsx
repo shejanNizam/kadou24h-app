@@ -22,7 +22,7 @@ import { toLatLng } from '@/features/orders/types';
 import { useAcceptDeliveryMutation, useGetMyRiderQuery, useGetRiderDeliveryQuery, useGoingToPickupMutation } from '@/features/rider/api';
 import { DeclineSheet, PinSheet } from '@/features/rider/components/DeliverySheets';
 import { ShowCode } from '@/features/rider/components/ShowCode';
-import { cashToCollect, DELIVERY_TONE, directionsUrl, handoverTo, pickupFrom, riderStatusLabel, riderStep, type RiderStep } from '@/features/rider/status';
+import { cashToCollect, DELIVERY_TONE, directionsUrl, handoverTo, pickupFrom, placeOf, riderStatusLabel, riderStep, type RiderStep } from '@/features/rider/status';
 import type { RiderDeliveryDetails } from '@/features/rider/types';
 import { getApiErrorMessage } from '@/lib/api/errors';
 import { formatGNF } from '@/lib/format';
@@ -103,6 +103,9 @@ function DeliveryBody({ delivery: d }: { delivery: RiderDeliveryDetails }) {
   const customerName = address?.fullName ?? d.toName;
   const lockedMin = useLockMinutes(d.pinLockedUntil);
   const items = d.subOrderId?.items?.filter((i) => !i.removed) ?? [];
+  // Departure points: their name and the town of their cars (client, 2026-12-07)
+  const fromPlace = placeOf(d, 'from', t);
+  const toPlace = placeOf(d, 'to', t);
 
   const from = toLatLng(d.fromLocation);
   const to = toLatLng(d.toLocation);
@@ -179,8 +182,8 @@ function DeliveryBody({ delivery: d }: { delivery: RiderDeliveryDetails }) {
           done={progress >= 2}
           icon={d.fromKind === 'station' ? 'home' : 'shopping-bag'}
           label={t('rider.pickupAt')}
-          title={d.fromName}
-          lines={[d.fromAddressText]}
+          title={fromPlace.title}
+          lines={fromPlace.lines}
           onNavigate={step !== 'done' && step !== 'answer' ? () => void Linking.openURL(directionsUrl(d.fromLocation)) : undefined}
           onChat={fromStore && step !== 'done' && step !== 'answer' ? () => openChat({ type: 'order', subOrderId: d.subOrderId._id, with: 'vendor' }) : undefined}
           chatting={opening}
@@ -192,14 +195,17 @@ function DeliveryBody({ delivery: d }: { delivery: RiderDeliveryDetails }) {
           done={d.status === 'delivered'}
           icon={d.toKind === 'station' ? 'home' : 'map-pin'}
           label={t('rider.dropAt')}
-          title={toCustomer ? customerName : d.toName}
+          title={toCustomer ? customerName : toPlace.title}
           lines={
             toCustomer && d.toKind === 'station'
               ? // Station pickup: the customer meets me at the destination bus station
                 [t('relay.atStation', { station: d.toName }), d.toAddressText]
+              : toCustomer && d.toPoint
+                ? // Town route, collected: I meet the customer at the arrival point (we agree in the chat)
+                  [t('relay.atStation', { station: d.toAddressText || d.toTownName || '' }), d.toPoint.unset && t('rider.point.unset')]
               : toCustomer && address
                 ? [[address.neighborhood, address.commune, address.city].filter(Boolean).join(', '), address.landmark && t('rider.landmark', { text: address.landmark }), address.directions]
-                : [d.toAddressText]
+                : toPlace.lines
           }
           photo={toCustomer && d.toKind === 'customer' ? address?.placePhoto?.url : undefined}
           onNavigate={step === 'handoverCode' ? () => void Linking.openURL(directionsUrl(d.toLocation)) : undefined}

@@ -953,6 +953,7 @@
     "legArrived": "Arrivé à {{town}}"
   },
   "track": {
+    "toYou": "Vous",
     "title": "Suivi de livraison",
     "status": {
       "pending_assignment": "En attente d’un livreur",
@@ -1495,6 +1496,8 @@
     "legSearching": "Les livreurs proches la voient : le premier qui accepte la prend. Vous pouvez aussi l’envoyer à un livreur.",
     "legNobody": "Toujours personne : choisissez un livreur, ou attendez. L’équipe Kadou24h est prévenue.",
     "legWaitAccept": "Les livreurs proches la verront dès que vous acceptez la commande.",
+    "legWaitCar": "Rien à faire : les livreurs de {{town}} la verront dès que la voiture y arrive, et le premier qui accepte la prend.",
+    "legWaitPickup": "Rien à faire : les livreurs proches la verront dès que le colis est récupéré à l’étape d’avant.",
     "legReserved": "En attente de la réponse de {{name}} jusqu’à {{time}}. Ensuite, elle repart aux livreurs proches.",
     "progress": {
       "title": "Suivi",
@@ -1714,6 +1717,12 @@
     "reference": "Référence du transfert : {{ref}}"
   },
   "rider": {
+    "point": {
+      "inTown": "Point des voitures à {{town}}",
+      "carsTo": "Voitures pour {{town}}",
+      "carsFrom": "Voitures arrivant de {{town}}",
+      "unset": "Lieu exact pas encore enregistré : demandez au support Kadou24h"
+    },
     "assignedToYou": "Course pour vous",
     "online": "En ligne",
     "offline": "Hors ligne",
